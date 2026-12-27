@@ -1,0 +1,3048 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NammaList customer shopping passbook — six core interactive modules">
+    <title>NammaList — Shopping Passbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+    <style data-stitch-original-href="69887e4b5f5d2fd9===css/variables.css">:root {
+  --green-900: #164f40;
+  --green-700: #176b55;
+  --green-600: #28775f;
+  --green-100: #e7f1ec;
+  --green-50: #f0f7f3;
+  --ink: #26332e;
+  --muted: #61716a;
+  --border: #dfe8e3;
+  --border-soft: #e9efec;
+  --surface: #ffffff;
+  --background: #f4f8f6;
+  --header-gradient: linear-gradient(to left, #ddefe7 0%, #f0f7f3 52%, #ffffff 100%);
+  --danger: #bd2a31;
+  --danger-soft: #fff1f1;
+  --amber: #b87916;
+  --amber-soft: #fff7dc;
+  --shadow: 0 4px 14px rgba(22, 79, 64, 0.07);
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 72px;
+  --header-height: 72px;
+}
+</style>
+    <style data-stitch-original-href="7ff2b2dd60c61d91===css/base.css">* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--background);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 14px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) { background: #f6faf8; }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.button.primary {
+  border-color: var(--green-700);
+  background: var(--green-700);
+  color: #fff;
+}
+.button.primary:hover:not(:disabled) { background: var(--green-900); border-color: var(--green-900); }
+
+.button.secondary { background: #fff; }
+.button.danger { border-color: var(--danger); background: var(--danger); color: #fff; }
+.button.danger:hover:not(:disabled) { background: #9e2026; }
+.button.sm { min-height: 30px; padding: 0 10px; font-size: 12px; }
+.button.ghost { border-color: transparent; background: transparent; color: var(--green-700); padding: 0 8px; }
+.button.ghost:hover:not(:disabled) { background: var(--green-50); }
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+}
+.icon-button:hover:not(:disabled) { background: #f6faf8; }
+</style>
+    <style data-stitch-original-href="4480aa7992fdbe8e===css/layout.css">.app-shell { min-height: 1024px; }
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  transition: width 180ms ease;
+}
+
+.brand {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--green-700);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.brand-copy { display: flex; flex-direction: column; min-width: 112px; }
+.brand-copy strong { color: var(--green-900); font-size: 16px; }
+.brand-copy span { color: var(--muted); font-size: 10px; }
+.sidebar-toggle { margin-left: auto; width: 28px; height: 28px; border-radius: 6px; }
+
+.nav-list { padding: 18px 10px; display: flex; flex-direction: column; gap: 3px; }
+.nav-item {
+  position: relative;
+  height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #33404a;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  text-align: left;
+  font-weight: 700;
+}
+.nav-item:hover { background: #f4f7f6; }
+.nav-item.active { background: var(--green-100); color: var(--green-900); }
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  width: 4px;
+  height: 36px;
+  border-radius: 0 3px 3px 0;
+  background: var(--green-700);
+}
+.nav-icon { width: 16px; text-align: center; flex: 0 0 16px; }
+.sidebar-footer { margin-top: auto; padding: 14px 10px 18px; }
+
+.workspace {
+  min-height: 1024px;
+  margin-left: var(--sidebar-width);
+  transition: margin-left 180ms ease;
+}
+
+.app-shell.collapsed .sidebar { width: var(--sidebar-collapsed); }
+.app-shell.collapsed .workspace { margin-left: var(--sidebar-collapsed); }
+.app-shell.collapsed .brand-copy,
+.app-shell.collapsed .nav-label { display: none; }
+.app-shell.collapsed .brand { justify-content: center; padding: 0; }
+.app-shell.collapsed .sidebar-toggle {
+  display: grid;
+  position: absolute;
+  top: 82px;
+  left: 22px;
+  width: 28px;
+  height: 28px;
+}
+.app-shell.collapsed .nav-list,
+.app-shell.collapsed .sidebar-footer { padding-inline: 10px; }
+.app-shell.collapsed .nav-list { padding-top: 58px; }
+.app-shell.collapsed .nav-item { justify-content: center; padding: 0; }
+.app-shell.collapsed .nav-item:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 58px;
+  z-index: 80;
+  min-width: max-content;
+  border-radius: 5px;
+  background: #263238;
+  color: #fff;
+  padding: 7px 9px;
+  font-size: 12px;
+  box-shadow: var(--shadow);
+}
+
+.topbar {
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  isolation: isolate;
+  background: var(--header-gradient);
+  border-bottom: 1px solid var(--border);
+}
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(22, 79, 64, 0.12) 1px, transparent 1.1px);
+  background-size: 15px 15px;
+}
+.topbar > * { position: relative; z-index: 1; }
+.topbar h1 { margin: 0; color: var(--green-900); font-size: 24px; font-weight: 700; line-height: 1.2; }
+
+.header-actions { display: flex; align-items: center; gap: 14px; position: relative; }
+.search-wrap { width: 320px; height: 40px; position: relative; }
+.search-wrap input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #aeb8c1;
+  border-radius: 7px;
+  background: #fff;
+  padding: 0 12px 0 38px;
+  outline: none;
+}
+.search-wrap input:focus { border-color: var(--green-700); box-shadow: 0 0 0 2px rgba(23,110,92,.12); }
+.search-icon { position: absolute; left: 14px; top: 10px; color: #6f7a84; font-size: 18px; z-index: 1; }
+.search-results-panel {
+  position: absolute;
+  z-index: 60;
+  top: 48px;
+  left: 0;
+  width: 340px;
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  padding: 8px;
+}
+.search-panel-title { display: block; padding: 6px 8px; font-size: 12px; color: var(--muted); }
+.search-result {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  text-align: left;
+  color: var(--ink);
+  padding: 4px 8px;
+}
+.search-result:hover { background: #f4f7f6; }
+.search-result > span:last-child { display: flex; flex-direction: column; }
+.search-result small { color: var(--muted); margin-top: 2px; font-size: 11px; }
+.search-no-results {
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px;
+}
+.search-empty-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #edf0f1;
+  border-radius: 50%;
+  color: var(--muted);
+  background: #f4f7f6;
+  margin-bottom: 4px;
+}
+.search-no-results span { color: var(--muted); font-size: 12px; }
+.search-no-results button { border: 0; background: transparent; color: var(--green-700); font-weight: 700; margin-top: 4px; }
+
+.profile-button { height: 44px; display: flex; align-items: center; gap: 9px; border: 0; background: transparent; color: var(--ink); }
+.avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #edf1ff; color: #315d98; font-weight: 800; }
+.profile-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.profile-copy small { color: var(--muted); margin-top: 3px; }
+
+.main-content { padding: 24px 32px 40px; max-width: 1450px; }
+.welcome-row { min-height: 62px; display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 16px; }
+.welcome-row h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; }
+.welcome-row p { margin: 0; color: var(--muted); font-size: 13px; }
+.welcome-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+    <style data-stitch-original-href="02ca2153b18ed323===css/components.css">.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.summary-card {
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  padding: 12px 18px;
+}
+.summary-card.highlight { background: var(--green-50); }
+.summary-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 7px; background: #f6f8f8; color: #4d5d66; font-size: 19px; }
+.summary-card.highlight .summary-icon { background: var(--green-100); color: var(--green-700); }
+.summary-copy { display: flex; flex-direction: column; align-items: center; line-height: 1.12; text-align: center; }
+.summary-copy span { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+.summary-copy strong { font-size: 26px; font-weight: 700; }
+.summary-copy small { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+.table-card, .quick-actions-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.card-header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+.card-header h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.card-header .link-button, .view-all { border: 0; background: transparent; color: var(--green-700); font-weight: 600; font-size: 13px; }
+.card-note { color: var(--muted); font-size: 11px; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { height: 36px; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--border); background: #fbfcfc; white-space: nowrap; }
+.data-table td { min-height: 42px; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); font-size: 13px; vertical-align: middle; }
+.data-table th { padding: 0 12px; }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:hover { background: #fbfdfc; }
+.data-table .num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.status-badge, .source-badge { display: inline-flex; align-items: center; min-height: 22px; border-radius: 12px; padding: 2px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.status-active { background: #e9f4ef; color: #2a7658; }
+.status-completed { background: #f0f1f2; color: #555e65; }
+.status-draft { background: #fff7dc; color: #8a6518; }
+.status-archived { background: #f3f4f6; color: #6b7280; }
+.source-shop { background: #e7f3ef; color: #176e5c; }
+.source-estimate { background: #fff4bd; color: #786f50; border: 1px solid #e2d996; }
+.source-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; }
+
+.row-menu-button { width: 30px; height: 30px; border: 0; background: transparent; color: #68727d; font-size: 18px; border-radius: 6px; }
+.row-menu-button:hover { background: #f0f4f2; }
+.row-menu { position: relative; display: inline-block; }
+.row-menu-popover { position: absolute; right: 0; top: 32px; z-index: 25; width: 170px; border: 1px solid var(--border); border-radius: 7px; background: #fff; box-shadow: var(--shadow); padding: 5px; }
+.row-menu-popover button { width: 100%; height: 32px; border: 0; border-radius: 5px; background: #fff; text-align: left; padding: 0 9px; font-size: 13px; color: var(--ink); }
+.row-menu-popover button:hover { background: #f3f6f5; }
+.row-menu-popover .delete-action { color: var(--danger); }
+
+.quick-list { margin: 0; padding: 8px 16px 10px; list-style: none; }
+.quick-action {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-bottom: 1px solid #edf0f1;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 36px 1fr 16px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: var(--ink);
+  padding: 4px 0;
+}
+.quick-action:last-child { border-bottom: 0; }
+.quick-action:hover { background: #fbfdfc; }
+.quick-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--green-50); color: var(--green-700); }
+.quick-copy { display: flex; flex-direction: column; }
+.quick-copy strong { font-size: 13px; }
+.quick-copy small { color: var(--muted); margin-top: 2px; font-size: 12px; }
+.quick-arrow { color: #7a868f; }
+
+.empty-state, .error-state { min-height: 220px; display: grid; place-items: center; text-align: center; padding: 24px; }
+.empty-state-inner, .error-state-inner { display: flex; flex-direction: column; align-items: center; max-width: 420px; }
+.empty-icon, .error-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 8px; background: var(--green-100); color: var(--green-700); font-size: 20px; }
+.error-icon { background: var(--danger-soft); color: var(--danger); }
+.empty-state h4, .error-state h4 { margin: 12px 0 5px; font-size: 15px; }
+.empty-state p, .error-state p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+
+.notification-panel, .profile-panel, .demo-menu {
+  position: absolute;
+  z-index: 50;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.notification-panel { top: 48px; right: 174px; width: 240px; padding: 14px; display: flex; flex-direction: column; }
+.notification-panel span { color: var(--muted); margin-top: 5px; font-size: 12px; }
+.profile-panel { top: 50px; right: 0; width: 210px; padding: 6px; }
+.profile-panel button { width: 100%; border: 0; background: #fff; padding: 9px; text-align: left; color: var(--muted); font-size: 13px; }
+.profile-panel button:disabled { cursor: not-allowed; opacity: .72; }
+.demo-menu-wrap { position: relative; }
+.demo-button { min-height: 38px; color: var(--muted); }
+.demo-menu { right: 0; top: 44px; width: 190px; padding: 6px; }
+.demo-menu button { width: 100%; height: 34px; border: 0; border-radius: 5px; background: #fff; text-align: left; padding: 0 8px; font-size: 13px; }
+.demo-menu button:hover { background: #f3f6f5; }
+
+.toast { position: fixed; z-index: 120; left: 50%; bottom: 24px; transform: translateX(-50%); min-width: 280px; max-width: 520px; border: 1px solid var(--border); border-radius: 7px; background: #1d2b26; color: #fff; box-shadow: var(--shadow); padding: 11px 18px; text-align: center; font-size: 13px; font-weight: 500; }
+
+.modal {
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 14px 36px rgba(15, 34, 28, 0.22);
+}
+.modal::backdrop { background: rgba(24, 34, 30, .45); }
+.modal form { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 22px 22px 18px; }
+.modal-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--green-100); color: var(--green-700); font-size: 20px; }
+.modal-icon.danger { background: var(--danger-soft); color: var(--danger); }
+.modal-copy h2 { margin: 2px 0 4px; font-size: 18px; }
+.modal-copy p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; font-size: 13px; }
+.modal-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+.form-field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.form-field label { font-size: 12px; font-weight: 700; color: var(--ink); }
+.form-field input, .form-field select, .form-field textarea {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+  outline: none;
+  border-color: var(--green-700);
+  box-shadow: 0 0 0 2px rgba(23, 107, 85, 0.14);
+}
+.form-field input[aria-invalid="true"], .form-field select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.field-error { color: var(--danger); font-size: 11px; font-weight: 600; min-height: 14px; }
+.form-hint { color: var(--muted); font-size: 11px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.loading .summary-card .summary-copy { opacity: 0; }
+.loading .summary-card .summary-icon { background: #eef1f2; color: #eef1f2; }
+.skeleton { height: 10px; border-radius: 4px; background: #e5e9eb; }
+.data-table.loading-table td { height: 42px; }
+</style>
+    <style data-stitch-original-href="cbad7362ace29557===css/dashboard.css">.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(300px, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dashboard-grid.three-rows { grid-template-columns: 1fr; }
+.recent-lists-card { min-width: 0; }
+.recent-prices-card { grid-column: 1 / -1; }
+
+.empty-dashboard-grid { grid-template-columns: minmax(0, 2.05fr) minmax(300px, 1fr); }
+.empty-dashboard-grid .recent-lists-card, .empty-dashboard-grid .recent-prices-card { min-height: 235px; }
+
+.connection-lost {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ffc1c1;
+  border-radius: 16px;
+  background: #fff8f8;
+  color: #b54b4f;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.connection-lost::before { content: "●"; margin-right: 7px; font-size: 9px; }
+</style>
+    <style data-stitch-original-href="a1b343d8b026bf32===css/modules.css">.demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  margin-bottom: 14px;
+  border: 1px solid #cde2d7;
+  border-radius: 7px;
+  background: var(--green-50);
+  color: var(--green-900);
+  font-size: 12px;
+}
+.demo-banner.warning {
+  border-color: #e6d79c;
+  background: var(--amber-soft);
+  color: #6b4e10;
+}
+
+.module-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+.toolbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-input, .filter-select {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  padding: 0 10px;
+  font-size: 13px;
+}
+.filter-input { min-width: 210px; }
+.filter-date { min-width: 136px; }
+.filter-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.sort-btn:hover { color: var(--green-900); }
+.sort-indicator { font-size: 10px; color: var(--green-700); }
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: #fbfcfc;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.action-link {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.action-link:hover { background: var(--green-50); border-color: var(--green-600); color: var(--green-900); }
+.action-link.danger { color: var(--danger); }
+.action-link.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.detail-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.detail-title-group h2 { margin: 0; font-size: 20px; }
+
+.inline-add-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fafcfb;
+}
+.inline-field { display: flex; flex-direction: column; gap: 4px; }
+.inline-field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+.inline-field input, .inline-field select {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 8px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.inline-qty-input {
+  width: 68px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 6px;
+  font-size: 12px;
+  text-align: right;
+}
+.inline-unit-select {
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 4px;
+  font-size: 12px;
+  background: #fff;
+}
+
+.item-purchased-row { background: #f8fbf9; }
+.item-purchased-row td:nth-child(2) strong { text-decoration: line-through; color: var(--muted); }
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fafcfb;
+}
+.comparison-stat {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+  padding: 10px 12px;
+}
+.comparison-stat span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.comparison-stat strong { font-size: 17px; color: var(--green-900); }
+.comparison-stat small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.share-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.share-bar-track { flex: 1; height: 7px; border-radius: 4px; background: #e9efec; overflow: hidden; min-width: 60px; }
+.share-bar-fill { height: 100%; background: var(--green-700); border-radius: 4px; }
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fafcfb;
+}
+.meta-item span { display: block; font-size: 11px; color: var(--muted); }
+.meta-item strong { font-size: 13px; }
+</style>
+    <style data-stitch-original-href="be45832313c70e4f===css/responsive.css">@media (max-width: 1180px) {
+  .search-wrap { width: 250px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .recent-prices-card { grid-column: auto; }
+  .reports-grid { grid-template-columns: 1fr; }
+  .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 820px) {
+  .sidebar { width: var(--sidebar-collapsed); }
+  .brand-copy, .nav-label, .sidebar-toggle { display: none; }
+  .brand { justify-content: center; padding: 0; }
+  .nav-list, .sidebar-footer { padding-inline: 10px; }
+  .nav-item { justify-content: center; padding: 0; }
+  .nav-item.active::before { left: -10px; }
+  .workspace { margin-left: var(--sidebar-collapsed); }
+  .topbar { padding: 0 18px; }
+  .topbar h1 { font-size: 17px; }
+  .profile-copy { display: none; }
+  .search-wrap { width: 200px; }
+  .main-content { padding: 18px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .welcome-row { height: auto; align-items: center; margin-bottom: 16px; }
+  .demo-button { display: none; }
+  .data-table { min-width: 720px; }
+  .table-card { overflow-x: auto; }
+}
+</style>
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✓</div>
+          <div class="brand-copy">
+            <strong>NammaList</strong>
+            <span>Shopping passbook</span>
+          </div>
+          <button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">«</button>
+        </div>
+
+        <nav class="nav-list" id="navList" aria-label="Modules">
+          <button class="nav-item active" type="button" data-section="Dashboard" aria-label="Dashboard" aria-current="page" data-tooltip="Dashboard">
+            <span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Shopping Lists" aria-label="Shopping Lists" data-tooltip="Shopping Lists">
+            <span class="nav-icon" aria-hidden="true">☷</span><span class="nav-label">Shopping Lists</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Product Catalogue" aria-label="Product Catalogue" data-tooltip="Product Catalogue">
+            <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Product Catalogue</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Categories" aria-label="Categories" data-tooltip="Categories">
+            <span class="nav-icon" aria-hidden="true">⌑</span><span class="nav-label">Categories</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Price History" aria-label="Price History" data-tooltip="Price History">
+            <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Price History</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Purchase History" aria-label="Purchase History" data-tooltip="Purchase History">
+            <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Purchase History</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Reports" aria-label="Reports" data-tooltip="Reports">
+            <span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Reports</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" type="button" data-section="Settings" aria-label="Settings" data-tooltip="Settings">
+            <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <h1 id="topbarTitle">NammaList Dashboard</h1>
+          <div class="header-actions">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="globalSearch" type="search" autocomplete="off" placeholder="Search lists, products or prices" aria-label="Search shopping lists, products or prices">
+            </div>
+            <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications unavailable in demo" aria-controls="notificationPanel" aria-expanded="false">
+              ♧
+            </button>
+            <div class="notification-panel" id="notificationPanel" role="status" hidden>
+              <strong>Notifications</strong>
+              <span>Notifications are unavailable in this demo. A notification service is not connected.</span>
+            </div>
+            <button class="profile-button" type="button" id="profileButton" aria-label="Open profile menu" aria-controls="profilePanel" aria-expanded="false">
+              <span class="avatar">NK</span>
+              <span class="profile-copy"><strong>Nagesh</strong><small>My account</small></span>
+              <span aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-panel" id="profilePanel" role="menu" hidden>
+              <button type="button" role="menuitem" id="profileInfo" disabled>Customer ID: cust_nagesh (Local Demo)</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content" id="mainContent" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <dialog class="modal" id="actionDialog" aria-labelledby="actionDialogTitle">
+      <form method="dialog" id="actionForm" novalidate>
+        <div class="modal-icon" id="actionDialogIcon" aria-hidden="true"></div>
+        <div class="modal-copy">
+          <h2 id="actionDialogTitle">Dialog</h2>
+          <p id="actionDialogDescription"></p>
+          <div id="actionDialogFields"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel" type="button" id="actionCancel">Cancel</button>
+          <button class="button primary" value="confirm" type="submit" id="actionConfirm">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+      /* =========================================================================
+       * 1. DATA ACCESS LAYER (Demo Provider — replaceable with FastAPI calls)
+       * ========================================================================= */
+      window.NammaListDemoProvider = (() => {
+        const CUSTOMER = { id: "cust_nagesh", name: "Nagesh" };
+        const UNITS = ["kg", "g", "L", "ml", "pcs", "pack", "dozen", "box"];
+
+        let categories = [
+          { id: "cat_grains", customerId: CUSTOMER.id, name: "Grains & Pulses", status: "Active", createdDate: "2026-11-01" },
+          { id: "cat_dairy", customerId: CUSTOMER.id, name: "Dairy & Bakery", status: "Active", createdDate: "2026-11-01" },
+          { id: "cat_veg", customerId: CUSTOMER.id, name: "Vegetables & Fruits", status: "Active", createdDate: "2026-11-02" },
+          { id: "cat_oil", customerId: CUSTOMER.id, name: "Oils & Spices", status: "Active", createdDate: "2026-11-03" },
+          { id: "cat_clean", customerId: CUSTOMER.id, name: "Household & Cleaning", status: "Active", createdDate: "2026-11-05" },
+          { id: "cat_beverages", customerId: CUSTOMER.id, name: "Beverages", status: "Archived", createdDate: "2026-11-10" }
+        ];
+
+        let products = [
+          { id: "prod_toor", customerId: CUSTOMER.id, name: "Toor Dal", categoryId: "cat_grains", defaultUnit: "kg", status: "Active", createdDate: "2026-11-02" },
+          { id: "prod_ponni", customerId: CUSTOMER.id, name: "Ponni Rice", categoryId: "cat_grains", defaultUnit: "kg", status: "Active", createdDate: "2026-11-02" },
+          { id: "prod_milk", customerId: CUSTOMER.id, name: "Nandini Toned Milk", categoryId: "cat_dairy", defaultUnit: "ml", status: "Active", createdDate: "2026-11-03" },
+          { id: "prod_oil", customerId: CUSTOMER.id, name: "Sunflower Oil", categoryId: "cat_oil", defaultUnit: "L", status: "Active", createdDate: "2026-11-04" },
+          { id: "prod_tomato", customerId: CUSTOMER.id, name: "Tomato", categoryId: "cat_veg", defaultUnit: "kg", status: "Active", createdDate: "2026-11-05" },
+          { id: "prod_onion", customerId: CUSTOMER.id, name: "Red Onion", categoryId: "cat_veg", defaultUnit: "kg", status: "Active", createdDate: "2026-11-05" },
+          { id: "prod_curd", customerId: CUSTOMER.id, name: "Fresh Curd", categoryId: "cat_dairy", defaultUnit: "ml", status: "Active", createdDate: "2026-11-06" },
+          { id: "prod_detergent", customerId: CUSTOMER.id, name: "Detergent Powder", categoryId: "cat_clean", defaultUnit: "kg", status: "Active", createdDate: "2026-11-08" },
+          { id: "prod_bread", customerId: CUSTOMER.id, name: "Whole Wheat Bread", categoryId: "cat_dairy", defaultUnit: "pack", status: "Active", createdDate: "2026-11-10" },
+          { id: "prod_coffee", customerId: CUSTOMER.id, name: "Filter Coffee Powder", categoryId: "cat_beverages", defaultUnit: "g", status: "Archived", createdDate: "2026-11-12" }
+        ];
+
+        let shoppingLists = [
+          {
+            id: "list_weekly",
+            customerId: CUSTOMER.id,
+            name: "Weekly Groceries",
+            status: "Active",
+            createdDate: "2026-12-21",
+            notes: "Regular weekend kitchen restock",
+            items: [
+              { id: "li_1", productId: "prod_toor", productName: "Toor Dal", categoryId: "cat_grains", quantity: 2, unit: "kg", estimatedUnitPaise: 16800, actualPaidPaise: 33600, purchased: true },
+              { id: "li_2", productId: "prod_milk", productName: "Nandini Toned Milk", categoryId: "cat_dairy", quantity: 2, unit: "pack", estimatedUnitPaise: 2700, actualPaidPaise: 5400, purchased: true },
+              { id: "li_3", productId: "prod_tomato", productName: "Tomato", categoryId: "cat_veg", quantity: 2, unit: "kg", estimatedUnitPaise: 3600, actualPaidPaise: 0, purchased: false },
+              { id: "li_4", productId: "prod_onion", productName: "Red Onion", categoryId: "cat_veg", quantity: 3, unit: "kg", estimatedUnitPaise: 4200, actualPaidPaise: 0, purchased: false }
+            ]
+          },
+          {
+            id: "list_monthly",
+            customerId: CUSTOMER.id,
+            name: "Monthly Provisions",
+            status: "Active",
+            createdDate: "2026-12-01",
+            notes: "Bulk grains and cooking oil",
+            items: [
+              { id: "li_5", productId: "prod_ponni", productName: "Ponni Rice", categoryId: "cat_grains", quantity: 10, unit: "kg", estimatedUnitPaise: 6840, actualPaidPaise: 0, purchased: false },
+              { id: "li_6", productId: "prod_oil", productName: "Sunflower Oil", categoryId: "cat_oil", quantity: 3, unit: "L", estimatedUnitPaise: 14200, actualPaidPaise: 0, purchased: false },
+              { id: "li_7", productId: "prod_detergent", productName: "Detergent Powder", categoryId: "cat_clean", quantity: 2, unit: "kg", estimatedUnitPaise: 19500, actualPaidPaise: 0, purchased: false }
+            ]
+          },
+          {
+            id: "list_dinner",
+            customerId: CUSTOMER.id,
+            name: "Christmas Dinner Supplies",
+            status: "Active",
+            createdDate: "2026-12-20",
+            notes: "Family dinner preparation",
+            items: [
+              { id: "li_8", productId: "prod_curd", productName: "Fresh Curd", categoryId: "cat_dairy", quantity: 2, unit: "pack", estimatedUnitPaise: 3500, actualPaidPaise: 0, purchased: false },
+              { id: "li_9", productId: "prod_bread", productName: "Whole Wheat Bread", categoryId: "cat_dairy", quantity: 2, unit: "pack", estimatedUnitPaise: 4800, actualPaidPaise: 0, purchased: false }
+            ]
+          },
+          {
+            id: "list_sunday",
+            customerId: CUSTOMER.id,
+            name: "Sunday Vegetable Market",
+            status: "Completed",
+            createdDate: "2026-12-19",
+            notes: "Purchased at morning market",
+            items: [
+              { id: "li_10", productId: "prod_tomato", productName: "Tomato", categoryId: "cat_veg", quantity: 3, unit: "kg", estimatedUnitPaise: 3500, actualPaidPaise: 10800, purchased: true },
+              { id: "li_11", productId: "prod_onion", productName: "Red Onion", categoryId: "cat_veg", quantity: 4, unit: "kg", estimatedUnitPaise: 4000, actualPaidPaise: 16800, purchased: true }
+            ]
+          },
+          {
+            id: "list_cleaning",
+            customerId: CUSTOMER.id,
+            name: "Household Cleaning",
+            status: "Completed",
+            createdDate: "2026-12-14",
+            notes: "Monthly utility supplies",
+            items: [
+              { id: "li_12", productId: "prod_detergent", productName: "Detergent Powder", categoryId: "cat_clean", quantity: 3, unit: "kg", estimatedUnitPaise: 19000, actualPaidPaise: 57000, purchased: true }
+            ]
+          },
+          {
+            id: "list_breakfast",
+            customerId: CUSTOMER.id,
+            name: "Breakfast Essentials",
+            status: "Draft",
+            createdDate: "2026-12-08",
+            notes: "Draft for next week",
+            items: [
+              { id: "li_13", productId: "prod_milk", productName: "Nandini Toned Milk", categoryId: "cat_dairy", quantity: 4, unit: "pack", estimatedUnitPaise: 2700, actualPaidPaise: 0, purchased: false },
+              { id: "li_14", productId: "prod_bread", productName: "Whole Wheat Bread", categoryId: "cat_dairy", quantity: 2, unit: "pack", estimatedUnitPaise: 4800, actualPaidPaise: 0, purchased: false }
+            ]
+          }
+        ];
+
+        let priceRecords = [
+          { id: "pr_1", customerId: CUSTOMER.id, productId: "prod_toor", productName: "Toor Dal", quantity: 1, unit: "kg", pricePaise: 16800, source: "shopkeeper_quoted", shopName: "Sri Lakshmi Stores", recordedDate: "2026-12-22" },
+          { id: "pr_2", customerId: CUSTOMER.id, productId: "prod_ponni", productName: "Ponni Rice", quantity: 5, unit: "kg", pricePaise: 34200, source: "customer_estimate", shopName: "", recordedDate: "2026-12-21" },
+          { id: "pr_3", customerId: CUSTOMER.id, productId: "prod_milk", productName: "Nandini Toned Milk", quantity: 500, unit: "ml", pricePaise: 2700, source: "shopkeeper_quoted", shopName: "Nandini Parlour", recordedDate: "2026-12-21" },
+          { id: "pr_4", customerId: CUSTOMER.id, productId: "prod_oil", productName: "Sunflower Oil", quantity: 1, unit: "L", pricePaise: 14200, source: "customer_estimate", shopName: "", recordedDate: "2026-12-19" },
+          { id: "pr_5", customerId: CUSTOMER.id, productId: "prod_tomato", productName: "Tomato", quantity: 1, unit: "kg", pricePaise: 3600, source: "shopkeeper_quoted", shopName: "Ravi Vegetables", recordedDate: "2026-12-19" },
+          { id: "pr_6", customerId: CUSTOMER.id, productId: "prod_toor", productName: "Toor Dal", quantity: 1, unit: "kg", pricePaise: 16200, source: "shopkeeper_quoted", shopName: "Metro Provisions", recordedDate: "2026-12-05" },
+          { id: "pr_7", customerId: CUSTOMER.id, productId: "prod_tomato", productName: "Tomato", quantity: 1, unit: "kg", pricePaise: 4000, source: "customer_estimate", shopName: "", recordedDate: "2026-12-02" }
+        ];
+
+        // Completed Purchase History (strictly historical snapshots, never incomplete/estimated lists)
+        let purchaseHistory = [
+          {
+            id: "pur_1",
+            customerId: CUSTOMER.id,
+            sourceListId: "list_sunday",
+            tripName: "Sunday Vegetable Market",
+            shopName: "Ravi Vegetables",
+            purchaseDate: "2026-12-19",
+            items: [
+              { productId: "prod_tomato", productName: "Tomato", categoryName: "Vegetables & Fruits", quantity: 3, unit: "kg", actualPaidPaise: 10800 },
+              { productId: "prod_onion", productName: "Red Onion", categoryName: "Vegetables & Fruits", quantity: 4, unit: "kg", actualPaidPaise: 16800 }
+            ]
+          },
+          {
+            id: "pur_2",
+            customerId: CUSTOMER.id,
+            sourceListId: "list_cleaning",
+            tripName: "Household Cleaning",
+            shopName: "Sri Lakshmi Stores",
+            purchaseDate: "2026-12-14",
+            items: [
+              { productId: "prod_detergent", productName: "Detergent Powder", categoryName: "Household & Cleaning", quantity: 3, unit: "kg", actualPaidPaise: 57000 }
+            ]
+          },
+          {
+            id: "pur_3",
+            customerId: CUSTOMER.id,
+            sourceListId: "list_nov_provisions",
+            tripName: "November Provisions",
+            shopName: "Sri Lakshmi Stores",
+            purchaseDate: "2026-11-28",
+            items: [
+              { productId: "prod_ponni", productName: "Ponni Rice", categoryName: "Grains & Pulses", quantity: 10, unit: "kg", actualPaidPaise: 67500 },
+              { productId: "prod_toor", productName: "Toor Dal", categoryName: "Grains & Pulses", quantity: 2, unit: "kg", actualPaidPaise: 32400 },
+              { productId: "prod_oil", productName: "Sunflower Oil", categoryName: "Oils & Spices", quantity: 2, unit: "L", actualPaidPaise: 28000 }
+            ]
+          },
+          {
+            id: "pur_4",
+            customerId: CUSTOMER.id,
+            sourceListId: "list_nov_dairy",
+            tripName: "Morning Dairy Run",
+            shopName: "Nandini Parlour",
+            purchaseDate: "2026-11-18",
+            items: [
+              { productId: "prod_milk", productName: "Nandini Toned Milk", categoryName: "Dairy & Bakery", quantity: 4, unit: "pack", actualPaidPaise: 10800 },
+              { productId: "prod_curd", productName: "Fresh Curd", categoryName: "Dairy & Bakery", quantity: 2, unit: "pack", actualPaidPaise: 7000 },
+              { productId: "prod_bread", productName: "Whole Wheat Bread", categoryName: "Dairy & Bakery", quantity: 2, unit: "pack", actualPaidPaise: 9600 }
+            ]
+          }
+        ];
+
+        const clone = (v) => JSON.parse(JSON.stringify(v));
+        const uid = (prefix) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const todayISO = () => "2026-12-23";
+
+        return {
+          isDemoMode: true,
+          getCustomer: () => clone(CUSTOMER),
+          getUnits: () => [...UNITS],
+          todayISO,
+
+          // Categories
+          listCategories: () => clone(categories),
+          createCategory: (name) => {
+            const cat = { id: uid("cat"), customerId: CUSTOMER.id, name: name.trim(), status: "Active", createdDate: todayISO() };
+            categories.unshift(cat);
+            return clone(cat);
+          },
+          renameCategory: (id, name) => {
+            const cat = categories.find((c) => c.id === id);
+            if (!cat) return null;
+            cat.name = name.trim();
+            return clone(cat);
+          },
+          setCategoryStatus: (id, status) => {
+            const cat = categories.find((c) => c.id === id);
+            if (!cat) return null;
+            cat.status = status;
+            return clone(cat);
+          },
+          deleteCategory: (id, reassignToId = null) => {
+            if (reassignToId) {
+              products.forEach((p) => { if (p.categoryId === id) p.categoryId = reassignToId; });
+              shoppingLists.forEach((l) => l.items.forEach((it) => { if (it.categoryId === id) it.categoryId = reassignToId; }));
+            }
+            categories = categories.filter((c) => c.id !== id);
+            return true;
+          },
+
+          // Products
+          listProducts: () => clone(products),
+          createProduct: ({ name, categoryId, defaultUnit }) => {
+            const prod = {
+              id: uid("prod"),
+              customerId: CUSTOMER.id,
+              name: name.trim(),
+              categoryId,
+              defaultUnit,
+              status: "Active",
+              createdDate: todayISO()
+            };
+            products.unshift(prod);
+            return clone(prod);
+          },
+          updateProduct: (id, { name, categoryId, defaultUnit }) => {
+            const prod = products.find((p) => p.id === id);
+            if (!prod) return null;
+            prod.name = name.trim();
+            prod.categoryId = categoryId;
+            prod.defaultUnit = defaultUnit;
+            return clone(prod);
+          },
+          setProductStatus: (id, status) => {
+            const prod = products.find((p) => p.id === id);
+            if (!prod) return null;
+            prod.status = status;
+            return clone(prod);
+          },
+
+          // Shopping Lists
+          listShoppingLists: () => clone(shoppingLists),
+          getShoppingList: (id) => clone(shoppingLists.find((l) => l.id === id) || null),
+          createShoppingList: ({ name, status = "Draft", notes = "" }) => {
+            const list = {
+              id: uid("list"),
+              customerId: CUSTOMER.id,
+              name: name.trim(),
+              status,
+              createdDate: todayISO(),
+              notes: notes.trim(),
+              items: []
+            };
+            shoppingLists.unshift(list);
+            return clone(list);
+          },
+          updateShoppingList: (id, patch) => {
+            const list = shoppingLists.find((l) => l.id === id);
+            if (!list) return null;
+            if (patch.name !== undefined) list.name = patch.name.trim();
+            if (patch.status !== undefined) list.status = patch.status;
+            if (patch.notes !== undefined) list.notes = patch.notes.trim();
+            return clone(list);
+          },
+          duplicateShoppingList: (id) => {
+            const src = shoppingLists.find((l) => l.id === id);
+            if (!src) return null;
+            const copy = {
+              id: uid("list"),
+              customerId: CUSTOMER.id,
+              name: `${src.name} (Copy)`,
+              status: "Draft",
+              createdDate: todayISO(),
+              notes: src.notes,
+              items: src.items.map((it) => ({
+                ...clone(it),
+                id: uid("li"),
+                purchased: false,
+                actualPaidPaise: 0
+              }))
+            };
+            shoppingLists.unshift(copy);
+            return clone(copy);
+          },
+          deleteShoppingList: (id) => {
+            shoppingLists = shoppingLists.filter((l) => l.id !== id);
+            return true;
+          },
+          addListItem: (listId, item) => {
+            const list = shoppingLists.find((l) => l.id === listId);
+            if (!list) return null;
+            const newItem = {
+              id: uid("li"),
+              productId: item.productId || null,
+              productName: item.productName.trim(),
+              categoryId: item.categoryId || null,
+              quantity: Number(item.quantity),
+              unit: item.unit,
+              estimatedUnitPaise: Math.round(Number(item.estimatedUnitPaise) || 0),
+              actualPaidPaise: 0,
+              purchased: false
+            };
+            list.items.push(newItem);
+            return clone(newItem);
+          },
+          updateListItem: (listId, itemId, patch) => {
+            const list = shoppingLists.find((l) => l.id === listId);
+            const item = list?.items.find((i) => i.id === itemId);
+            if (!item) return null;
+            if (patch.quantity !== undefined) item.quantity = Number(patch.quantity);
+            if (patch.unit !== undefined) item.unit = patch.unit;
+            if (patch.estimatedUnitPaise !== undefined) item.estimatedUnitPaise = Math.round(Number(patch.estimatedUnitPaise));
+            if (patch.actualPaidPaise !== undefined) item.actualPaidPaise = Math.round(Number(patch.actualPaidPaise));
+            if (patch.purchased !== undefined) item.purchased = Boolean(patch.purchased);
+            return clone(item);
+          },
+          removeListItem: (listId, itemId) => {
+            const list = shoppingLists.find((l) => l.id === listId);
+            if (!list) return false;
+            list.items = list.items.filter((i) => i.id !== itemId);
+            return true;
+          },
+
+          // Price History
+          listPriceRecords: () => clone(priceRecords),
+          createPriceRecord: (rec) => {
+            const record = {
+              id: uid("pr"),
+              customerId: CUSTOMER.id,
+              productId: rec.productId || null,
+              productName: rec.productName.trim(),
+              quantity: Number(rec.quantity),
+              unit: rec.unit,
+              pricePaise: Math.round(Number(rec.pricePaise)),
+              source: rec.source,
+              shopName: (rec.shopName || "").trim(),
+              recordedDate: rec.recordedDate || todayISO()
+            };
+            priceRecords.unshift(record);
+            return clone(record);
+          },
+          updatePriceRecord: (id, rec) => {
+            const existing = priceRecords.find((r) => r.id === id);
+            if (!existing) return null;
+            existing.productId = rec.productId ?? existing.productId;
+            existing.productName = rec.productName.trim();
+            existing.quantity = Number(rec.quantity);
+            existing.unit = rec.unit;
+            existing.pricePaise = Math.round(Number(rec.pricePaise));
+            existing.source = rec.source;
+            existing.shopName = (rec.shopName || "").trim();
+            existing.recordedDate = rec.recordedDate;
+            return clone(existing);
+          },
+          deletePriceRecord: (id) => {
+            priceRecords = priceRecords.filter((r) => r.id !== id);
+            return true;
+          },
+
+          // Purchase History
+          listPurchases: () => clone(purchaseHistory),
+          recordCompletedPurchase: ({ sourceListId, tripName, shopName, purchaseDate, items }) => {
+            const purchase = {
+              id: uid("pur"),
+              customerId: CUSTOMER.id,
+              sourceListId,
+              tripName: tripName.trim(),
+              shopName: (shopName || "").trim(),
+              purchaseDate: purchaseDate || todayISO(),
+              items: clone(items)
+            };
+            purchaseHistory.unshift(purchase);
+            return clone(purchase);
+          },
+          reusePurchaseAsList: (purchaseId) => {
+            const pur = purchaseHistory.find((p) => p.id === purchaseId);
+            if (!pur) return null;
+            const list = {
+              id: uid("list"),
+              customerId: CUSTOMER.id,
+              name: `${pur.tripName} (Reused)`,
+              status: "Draft",
+              createdDate: todayISO(),
+              notes: `Reused from purchase on ${pur.purchaseDate}`,
+              items: pur.items.map((it) => {
+                const prod = products.find((p) => p.id === it.productId);
+                const estUnit = it.quantity > 0 ? Math.round(it.actualPaidPaise / it.quantity) : 0;
+                return {
+                  id: uid("li"),
+                  productId: it.productId || null,
+                  productName: it.productName,
+                  categoryId: prod?.categoryId || null,
+                  quantity: it.quantity,
+                  unit: it.unit,
+                  estimatedUnitPaise: estUnit,
+                  actualPaidPaise: 0,
+                  purchased: false
+                };
+              })
+            };
+            shoppingLists.unshift(list);
+            return clone(list);
+          }
+        };
+      })();
+
+      /* =========================================================================
+       * 2. BUSINESS RULES & FORMATTERS
+       * ========================================================================= */
+      window.NammaListRules = {
+        ALLOWED_PRICE_SOURCES: [
+          { value: "shopkeeper_quoted", label: "Shopkeeper Quoted" },
+          { value: "customer_estimate", label: "Customer Estimate" }
+        ],
+
+        escapeHTML(value) {
+          return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        },
+
+        formatPaise(paise) {
+          const rupees = (Number(paise) || 0) / 100;
+          return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: rupees % 1 === 0 ? 0 : 2,
+            maximumFractionDigits: 2
+          }).format(rupees);
+        },
+
+        rupeesToPaise(rupeesInput) {
+          const num = Number(rupeesInput);
+          if (!Number.isFinite(num) || num < 0) return null;
+          return Math.round(num * 100);
+        },
+
+        paiseToRupeesString(paise) {
+          return ((Number(paise) || 0) / 100).toFixed(2).replace(/\.00$/, "");
+        },
+
+        formatDate(iso) {
+          if (!iso) return "—";
+          const d = new Date(`${iso}T00:00:00`);
+          if (Number.isNaN(d.getTime())) return iso;
+          return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+        },
+
+        calcEstimatedTotalPaise(list) {
+          return (list.items || []).reduce((sum, item) => sum + Math.round((item.quantity || 0) * (item.estimatedUnitPaise || 0)), 0);
+        },
+
+        calcActualTotalPaise(list) {
+          return (list.items || []).reduce((sum, item) => sum + (item.purchased ? (item.actualPaidPaise || 0) : 0), 0);
+        },
+
+        calcPurchaseTotalPaise(purchase) {
+          return (purchase.items || []).reduce((sum, item) => sum + (item.actualPaidPaise || 0), 0);
+        },
+
+        isDuplicateProductName(name, products, excludeId = null) {
+          const norm = name.trim().toLowerCase();
+          return products.some((p) => p.id !== excludeId && p.name.trim().toLowerCase() === norm);
+        },
+
+        isDuplicateCategoryName(name, categories, excludeId = null) {
+          const norm = name.trim().toLowerCase();
+          return categories.some((c) => c.id !== excludeId && c.name.trim().toLowerCase() === norm);
+        },
+
+        priceSourceLabel(source) {
+          return source === "shopkeeper_quoted" ? "Shopkeeper Quoted" : "Customer Estimate";
+        },
+
+        buildCSV(headers, rows) {
+          const esc = (cell) => {
+            const s = String(cell ?? "");
+            return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+          };
+          return [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n");
+        },
+
+        downloadCSV(filename, csvContent) {
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      };
+
+      /* =========================================================================
+       * 3. FORM VALIDATION UTILITIES
+       * ========================================================================= */
+      window.NammaListValidation = {
+        clearErrors(container) {
+          container.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+          container.querySelectorAll(".field-error").forEach((el) => { el.textContent = ""; });
+        },
+        setError(fieldId, message) {
+          const input = document.getElementById(fieldId);
+          const err = document.getElementById(`${fieldId}Error`);
+          if (input) input.setAttribute("aria-invalid", "true");
+          if (err) err.textContent = message;
+        }
+      };
+
+      /* =========================================================================
+       * 4. UI STATE STORE
+       * ========================================================================= */
+      window.NammaListState = {
+        activeSection: "Dashboard",
+        dashboardMode: "dashboard", // dashboard | collapsed | empty | loading | error | search
+        lists: { search: "", status: "All", sortBy: "createdDate", sortDir: "desc", page: 1, pageSize: 5, detailId: null, loading: false },
+        catalogue: { search: "", categoryId: "All", status: "Active", sortBy: "name", sortDir: "asc", page: 1, pageSize: 5, detailId: null },
+        categories: { search: "", status: "All", sortBy: "name", sortDir: "asc", page: 1, pageSize: 6 },
+        prices: { search: "", productId: "All", source: "All", dateFrom: "", dateTo: "", sortBy: "recordedDate", sortDir: "desc", page: 1, pageSize: 5 },
+        purchases: { search: "", dateFrom: "", dateTo: "", sortBy: "purchaseDate", sortDir: "desc", page: 1, pageSize: 5, detailId: null },
+        reports: { dateFrom: "", dateTo: "" }
+      };
+
+      /* =========================================================================
+       * 5. REUSABLE UI COMPONENTS (Tables, Pagination, Dialogs, Toasts)
+       * ========================================================================= */
+      window.NammaListUI = {
+        toastTimer: null,
+        dialogAction: null,
+
+        showToast(message) {
+          const toast = document.getElementById("toast");
+          toast.textContent = message;
+          toast.hidden = false;
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+        },
+
+        openDialog({ title, description, icon = "✓", danger = false, confirmText = "Confirm", fields = "", onConfirm }) {
+          const dialog = document.getElementById("actionDialog");
+          document.getElementById("actionDialogTitle").textContent = title;
+          document.getElementById("actionDialogDescription").textContent = description;
+          const iconEl = document.getElementById("actionDialogIcon");
+          iconEl.textContent = icon;
+          iconEl.className = `modal-icon${danger ? " danger" : ""}`;
+          document.getElementById("actionDialogFields").innerHTML = fields;
+          const confirmBtn = document.getElementById("actionConfirm");
+          confirmBtn.textContent = confirmText;
+          confirmBtn.className = `button ${danger ? "danger" : "primary"}`;
+          this.dialogAction = onConfirm;
+          dialog.showModal();
+          const firstField = document.getElementById("actionDialogFields").querySelector("input, select, textarea");
+          (firstField || confirmBtn).focus();
+        },
+
+        closeDialog() {
+          document.getElementById("actionDialog").close();
+          this.dialogAction = null;
+        },
+
+        demoBanner(text, isWarning = false) {
+          return `<div class="demo-banner${isWarning ? " warning" : ""}" role="note">
+            <span><strong>Demo Environment:</strong> ${window.NammaListRules.escapeHTML(text)}</span>
+            <span>Local in-memory state (not persisted to server)</span>
+          </div>`;
+        },
+
+        sortHeader(label, key, stateObj, alignRight = false) {
+          const active = stateObj.sortBy === key;
+          const dir = active ? stateObj.sortDir : "none";
+          const arrow = active ? (stateObj.sortDir === "asc" ? "▲" : "▼") : "↕";
+          const ariaSort = active ? (stateObj.sortDir === "asc" ? "ascending" : "descending") : "none";
+          return `<th class="${alignRight ? "num" : ""}" aria-sort="${ariaSort}">
+            <button type="button" class="sort-btn" data-sort-key="${key}">
+              <span>${label}</span><span class="sort-indicator" aria-hidden="true">${arrow}</span>
+            </button>
+          </th>`;
+        },
+
+        sortRows(rows, sortBy, sortDir, accessorMap) {
+          const dir = sortDir === "asc" ? 1 : -1;
+          const get = accessorMap[sortBy] || ((r) => r[sortBy]);
+          return [...rows].sort((a, b) => {
+            const va = get(a);
+            const vb = get(b);
+            if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+            return String(va ?? "").localeCompare(String(vb ?? "")) * dir;
+          });
+        },
+
+        paginate(rows, stateObj) {
+          const total = rows.length;
+          const totalPages = Math.max(1, Math.ceil(total / stateObj.pageSize));
+          if (stateObj.page > totalPages) stateObj.page = totalPages;
+          if (stateObj.page < 1) stateObj.page = 1;
+          const start = (stateObj.page - 1) * stateObj.pageSize;
+          return {
+            items: rows.slice(start, start + stateObj.pageSize),
+            total,
+            totalPages,
+            start: total === 0 ? 0 : start + 1,
+            end: Math.min(total, start + stateObj.pageSize)
+          };
+        },
+
+        paginationMarkup(pageInfo, stateObj) {
+          return `<div class="pagination-bar">
+            <span>Showing ${pageInfo.start}–${pageInfo.end} of ${pageInfo.total} records</span>
+            <div class="pagination-controls">
+              <label for="pageSizeSelect" class="filter-label">Rows:</label>
+              <select id="pageSizeSelect" class="filter-select" aria-label="Rows per page" style="height:28px;font-size:12px;">
+                ${[5, 10, 25].map((n) => `<option value="${n}" ${stateObj.pageSize === n ? "selected" : ""}>${n}</option>`).join("")}
+              </select>
+              <button type="button" class="button sm secondary" data-page="${stateObj.page - 1}" ${stateObj.page <= 1 ? "disabled" : ""}>Prev</button>
+              <span>Page ${stateObj.page} of ${pageInfo.totalPages}</span>
+              <button type="button" class="button sm secondary" data-page="${stateObj.page + 1}" ${stateObj.page >= pageInfo.totalPages ? "disabled" : ""}>Next</button>
+            </div>
+          </div>`;
+        },
+
+        bindTableControls(container, stateObj, rerender) {
+          container.querySelectorAll("[data-sort-key]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const key = btn.dataset.sortKey;
+              if (stateObj.sortBy === key) stateObj.sortDir = stateObj.sortDir === "asc" ? "desc" : "asc";
+              else { stateObj.sortBy = key; stateObj.sortDir = "asc"; }
+              rerender();
+            });
+          });
+          container.querySelectorAll("[data-page]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              stateObj.page = Number(btn.dataset.page);
+              rerender();
+            });
+          });
+          const sizeSel = container.querySelector("#pageSizeSelect");
+          if (sizeSel) {
+            sizeSel.addEventListener("change", () => {
+              stateObj.pageSize = Number(sizeSel.value);
+              stateObj.page = 1;
+              rerender();
+            });
+          }
+        }
+      };
+
+      /* =========================================================================
+       * 6. DASHBOARD MODULE (Preserved & Connected)
+       * ========================================================================= */
+      window.NammaListDashboard = {
+        render() {
+          const R = window.NammaListRules;
+          const P = window.NammaListDemoProvider;
+          const lists = P.listShoppingLists();
+          const products = P.listProducts().filter((p) => p.status === "Active");
+          const categories = P.listCategories().filter((c) => c.status === "Active");
+          const prices = P.listPriceRecords();
+          const purchases = P.listPurchases();
+          const activeLists = lists.filter((l) => l.status === "Active").length;
+          const customer = P.getCustomer();
+          const period = window.NammaListApp.getGreetingPeriod(new Date());
+
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            <section class="welcome-row">
+              <div>
+                <h2 id="dashboardGreeting">Good ${period}, ${R.escapeHTML(customer.name)}</h2>
+                <p id="welcomeSubtitle">Manage your shopping lists and everyday expenses.</p>
+              </div>
+              <div class="welcome-actions">
+                <div class="demo-menu-wrap">
+                  <button class="button demo-button" id="demoMenuButton" type="button" aria-haspopup="true" aria-controls="demoMenu" aria-expanded="false">Demo states ▾</button>
+                  <div class="demo-menu" id="demoMenu" role="menu" hidden>
+                    <button type="button" role="menuitem" data-demo="dashboard">Main dashboard</button>
+                    <button type="button" role="menuitem" data-demo="collapsed">Collapsed sidebar</button>
+                    <button type="button" role="menuitem" data-demo="empty">Empty dashboard</button>
+                    <button type="button" role="menuitem" data-demo="loading">Loading dashboard</button>
+                    <button type="button" role="menuitem" data-demo="error">Backend error</button>
+                    <button type="button" role="menuitem" data-demo="search">Search no results</button>
+                  </div>
+                </div>
+                <button class="button primary" id="createListButton" type="button"><span aria-hidden="true">＋</span> Create Shopping List</button>
+              </div>
+            </section>
+            <section class="summary-grid" id="summaryGrid" aria-label="Dashboard summary"></section>
+            <section class="dashboard-grid" id="dashboardGrid"></section>
+          `;
+
+          document.getElementById("summaryGrid").innerHTML = [
+            ["▦", "Total Shopping Lists", lists.length, "In your passbook", ""],
+            ["✓", "Active Shopping Lists", activeLists, "Not yet completed", "highlight"],
+            ["◇", "Products in Catalogue", products.length, `Across ${categories.length} active categories`, ""],
+            ["▣", "Completed Purchases", purchases.length, "Recorded actual trips", ""]
+          ].map(([icon, label, value, note, extra]) => `
+            <article class="summary-card ${extra}">
+              <div class="summary-icon" aria-hidden="true">${icon}</div>
+              <div class="summary-copy"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>
+            </article>
+          `).join("");
+
+          document.getElementById("dashboardGrid").innerHTML = `
+            <article class="table-card recent-lists-card">${this.shoppingTableMarkup(lists.slice(0, 6))}</article>
+            ${this.quickActionsMarkup()}
+            <article class="table-card recent-prices-card">${this.priceTableMarkup(prices.slice(0, 5))}</article>
+          `;
+
+          window.NammaListUIStates.bindDemoMenu();
+          document.getElementById("createListButton").addEventListener("click", () => window.NammaListShoppingLists.openCreateDialog());
+          this.bindGridActions();
+        },
+
+        shoppingTableMarkup(lists) {
+          const R = window.NammaListRules;
+          if (!lists.length) return `<div class="card-header"><h3>Recent Shopping Lists</h3></div>
+            <div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>No shopping lists yet</h4><p>Create a list to plan your next shopping trip.</p><button class="button primary" type="button" data-dash-action="create">Create Shopping List</button></div></div>`;
+          return `
+            <div class="card-header">
+              <h3>Recent Shopping Lists</h3>
+              <span class="card-note">Estimated totals only; actual spending is tracked separately.</span>
+              <button class="view-all" type="button" data-dash-nav="Shopping Lists">View all</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Shopping List</th><th class="num">Items</th><th class="num">Estimated Total</th><th>Created Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>${lists.map((list) => `
+                <tr>
+                  <td><strong>${R.escapeHTML(list.name)}</strong></td>
+                  <td class="num">${list.items.length}</td>
+                  <td class="num">${R.formatPaise(R.calcEstimatedTotalPaise(list))}</td>
+                  <td>${R.formatDate(list.createdDate)}</td>
+                  <td><span class="status-badge status-${list.status.toLowerCase()}">${list.status}</span></td>
+                  <td>
+                    <button class="action-link" type="button" data-dash-open-list="${list.id}">Open</button>
+                  </td>
+                </tr>`).join("")}</tbody>
+            </table>`;
+        },
+
+        priceTableMarkup(records) {
+          const R = window.NammaListRules;
+          return `
+            <div class="card-header">
+              <h3>Recent Price Records</h3>
+              <span class="card-note">Prices are entered by you. These are never live or verified market prices.</span>
+              <button class="view-all" type="button" data-dash-nav="Price History">View all</button>
+            </div>
+            ${!records.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◇</div><h4>No price records yet</h4><p>Record a price you were quoted or estimated.</p><button class="button primary" type="button" data-dash-action="price">Record Product Price</button></div></div>` : `
+            <table class="data-table">
+              <thead><tr><th>Product</th><th>Qty / Unit</th><th class="num">Recorded Price</th><th>Price Source</th><th>Shop Name</th><th>Recorded Date</th></tr></thead>
+              <tbody>${records.map((rec) => `
+                <tr>
+                  <td><strong>${R.escapeHTML(rec.productName)}</strong></td>
+                  <td>${rec.quantity} ${R.escapeHTML(rec.unit)}</td>
+                  <td class="num"><strong>${R.formatPaise(rec.pricePaise)}</strong></td>
+                  <td><span class="source-badge ${rec.source === "shopkeeper_quoted" ? "source-shop" : "source-estimate"}"><span class="source-dot"></span>${R.priceSourceLabel(rec.source)}</span></td>
+                  <td>${rec.shopName ? R.escapeHTML(rec.shopName) : "—"}</td>
+                  <td>${R.formatDate(rec.recordedDate)}</td>
+                </tr>`).join("")}</tbody>
+            </table>`}`;
+        },
+
+        quickActionsMarkup() {
+          const items = [
+            ["create", "＋", "Create Shopping List", "Start a list for your next trip"],
+            ["product", "◇", "Add New Product", "Add an item to your catalogue"],
+            ["price", "⌑", "Record Product Price", "Note a quoted or estimated price"],
+            ["history", "◷", "View Purchase History", "See completed purchases & reuse lists"]
+          ];
+          return `<article class="quick-actions-card"><div class="card-header"><h3>Quick Actions</h3></div>
+            <ul class="quick-list">${items.map(([a, i, t, s]) => `<li><button class="quick-action" type="button" data-dash-action="${a}"><span class="quick-icon" aria-hidden="true">${i}</span><span class="quick-copy"><strong>${t}</strong><small>${s}</small></span><span class="quick-arrow" aria-hidden="true">›</span></button></li>`).join("")}</ul>
+          </article>`;
+        },
+
+        bindGridActions() {
+          const grid = document.getElementById("dashboardGrid");
+          grid.querySelectorAll("[data-dash-nav]").forEach((btn) => {
+            btn.addEventListener("click", () => window.NammaListNavigation.navigate(btn.dataset.dashNav));
+          });
+          grid.querySelectorAll("[data-dash-open-list]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              window.NammaListState.lists.detailId = btn.dataset.dashOpenList;
+              window.NammaListNavigation.navigate("Shopping Lists");
+            });
+          });
+          grid.querySelectorAll("[data-dash-action]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const act = btn.dataset.dashAction;
+              if (act === "create") window.NammaListShoppingLists.openCreateDialog(() => this.render());
+              if (act === "product") window.NammaListCatalogue.openProductDialog(null, () => this.render());
+              if (act === "price") window.NammaListPriceHistory.openPriceDialog(null, () => this.render());
+              if (act === "history") window.NammaListNavigation.navigate("Purchase History");
+            });
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 7. MODULE 1: SHOPPING LISTS
+       * ========================================================================= */
+      window.NammaListShoppingLists = {
+        render() {
+          const st = window.NammaListState.lists;
+          if (st.detailId) {
+            this.renderDetail(st.detailId);
+            return;
+          }
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const allLists = window.NammaListDemoProvider.listShoppingLists();
+
+          const q = st.search.trim().toLowerCase();
+          let filtered = allLists.filter((l) => {
+            const matchStatus = st.status === "All" || l.status === st.status;
+            const matchQ = !q || l.name.toLowerCase().includes(q) || (l.notes || "").toLowerCase().includes(q);
+            return matchStatus && matchQ;
+          });
+
+          filtered = UI.sortRows(filtered, st.sortBy, st.sortDir, {
+            name: (l) => l.name.toLowerCase(),
+            items: (l) => l.items.length,
+            estimated: (l) => R.calcEstimatedTotalPaise(l),
+            actual: (l) => R.calcActualTotalPaise(l),
+            createdDate: (l) => l.createdDate,
+            status: (l) => l.status
+          });
+
+          const pageInfo = UI.paginate(filtered, st);
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Shopping Lists workspace — manage lists, items, and separate estimated vs actual totals.")}
+            <section class="table-card">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <input id="listsSearch" class="filter-input" type="search" value="${R.escapeHTML(st.search)}" placeholder="Search shopping lists..." aria-label="Search shopping lists">
+                  <select id="listsStatusFilter" class="filter-select" aria-label="Filter by status">
+                    ${["All", "Draft", "Active", "Completed"].map((s) => `<option value="${s}" ${st.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="button primary" id="newListBtn">＋ New Shopping List</button>
+                </div>
+              </div>
+              ${!pageInfo.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>No matching shopping lists</h4><p>Try clearing filters or create a new shopping list.</p><button type="button" class="button primary" id="emptyNewListBtn">Create Shopping List</button></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${UI.sortHeader("List Name", "name", st)}
+                    ${UI.sortHeader("Items", "items", st, true)}
+                    ${UI.sortHeader("Estimated Total", "estimated", st, true)}
+                    ${UI.sortHeader("Actual Purchased", "actual", st, true)}
+                    ${UI.sortHeader("Created", "createdDate", st)}
+                    ${UI.sortHeader("Status", "status", st)}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageInfo.items.map((l) => `
+                    <tr>
+                      <td><strong>${R.escapeHTML(l.name)}</strong>${l.notes ? `<br><small style="color:var(--muted)">${R.escapeHTML(l.notes)}</small>` : ""}</td>
+                      <td class="num">${l.items.length}</td>
+                      <td class="num">${R.formatPaise(R.calcEstimatedTotalPaise(l))}</td>
+                      <td class="num"><strong>${R.formatPaise(R.calcActualTotalPaise(l))}</strong></td>
+                      <td>${R.formatDate(l.createdDate)}</td>
+                      <td><span class="status-badge status-${l.status.toLowerCase()}">${l.status}</span></td>
+                      <td>
+                        <div class="row-actions">
+                          <button type="button" class="action-link" data-open-list="${l.id}">Open</button>
+                          <button type="button" class="action-link" data-edit-list="${l.id}">Edit</button>
+                          <button type="button" class="action-link" data-dup-list="${l.id}">Duplicate</button>
+                          <button type="button" class="action-link danger" data-del-list="${l.id}">Delete</button>
+                        </div>
+                      </td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>`}
+              ${UI.paginationMarkup(pageInfo, st)}
+            </section>
+          `;
+
+          document.getElementById("listsSearch").addEventListener("input", (e) => { st.search = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("listsStatusFilter").addEventListener("change", (e) => { st.status = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("newListBtn").addEventListener("click", () => this.openCreateDialog());
+          document.getElementById("emptyNewListBtn")?.addEventListener("click", () => this.openCreateDialog());
+          main.querySelectorAll("[data-open-list]").forEach((b) => b.addEventListener("click", () => { st.detailId = b.dataset.openList; this.render(); }));
+          main.querySelectorAll("[data-edit-list]").forEach((b) => b.addEventListener("click", () => this.openEditDialog(b.dataset.editList)));
+          main.querySelectorAll("[data-dup-list]").forEach((b) => b.addEventListener("click", () => {
+            const copy = window.NammaListDemoProvider.duplicateShoppingList(b.dataset.dupList);
+            if (copy) { UI.showToast(`Duplicated as "${copy.name}".`); this.render(); }
+          }));
+          main.querySelectorAll("[data-del-list]").forEach((b) => b.addEventListener("click", () => this.openDeleteDialog(b.dataset.delList)));
+          UI.bindTableControls(main, st, () => this.render());
+        },
+
+        renderDetail(listId) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const list = P.getShoppingList(listId);
+          if (!list) { window.NammaListState.lists.detailId = null; this.render(); return; }
+
+          const activeProducts = P.listProducts().filter((p) => p.status === "Active");
+          const units = P.getUnits();
+          const estTotal = R.calcEstimatedTotalPaise(list);
+          const actTotal = R.calcActualTotalPaise(list);
+          const purchasedCount = list.items.filter((i) => i.purchased).length;
+
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            <div class="detail-header">
+              <div class="detail-title-group">
+                <button type="button" class="button secondary sm" id="backToListsBtn">← Back to Lists</button>
+                <h2>${R.escapeHTML(list.name)}</h2>
+                <span class="status-badge status-${list.status.toLowerCase()}">${list.status}</span>
+              </div>
+              <div class="toolbar-actions">
+                <select id="detailStatusSelect" class="filter-select" aria-label="Change list status">
+                  ${["Draft", "Active", "Completed"].map((s) => `<option value="${s}" ${list.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+                </select>
+                <button type="button" class="button secondary" id="detailEditBtn">Edit List</button>
+                <button type="button" class="button secondary" id="detailDupBtn">Duplicate</button>
+                <button type="button" class="button primary" id="recordPurchaseBtn" ${purchasedCount === 0 ? "disabled title='Mark at least one item purchased first'" : ""}>Record Completed Purchase</button>
+              </div>
+            </div>
+
+            <section class="summary-grid" aria-label="List totals">
+              <article class="summary-card"><div class="summary-icon">☷</div><div class="summary-copy"><span>Total Items</span><strong>${list.items.length}</strong><small>${purchasedCount} marked purchased</small></div></article>
+              <article class="summary-card"><div class="summary-icon">≈</div><div class="summary-copy"><span>Estimated Total</span><strong>${R.formatPaise(estTotal)}</strong><small>Planned budget only</small></div></article>
+              <article class="summary-card highlight"><div class="summary-icon">₹</div><div class="summary-copy"><span>Actual Purchase Total</span><strong>${R.formatPaise(actTotal)}</strong><small>Purchased items only</small></div></article>
+              <article class="summary-card"><div class="summary-icon">◷</div><div class="summary-copy"><span>Created Date</span><strong style="font-size:18px">${R.formatDate(list.createdDate)}</strong><small>${R.escapeHTML(list.notes || "No notes")}</small></div></article>
+            </section>
+
+            <section class="table-card">
+              <form class="inline-add-bar" id="addItemForm" novalidate>
+                <div class="inline-field" style="flex:1;min-width:190px">
+                  <label for="addItemProduct">Product from Catalogue</label>
+                  <select id="addItemProduct">
+                    <option value="">-- Select product --</option>
+                    ${activeProducts.map((p) => `<option value="${p.id}" data-unit="${p.defaultUnit}">${R.escapeHTML(p.name)} (${p.defaultUnit})</option>`).join("")}
+                  </select>
+                </div>
+                <div class="inline-field" style="width:90px">
+                  <label for="addItemQty">Qty</label>
+                  <input id="addItemQty" type="number" min="0.1" step="0.1" value="1" required>
+                </div>
+                <div class="inline-field" style="width:95px">
+                  <label for="addItemUnit">Unit</label>
+                  <select id="addItemUnit">${units.map((u) => `<option value="${u}">${u}</option>`).join("")}</select>
+                </div>
+                <div class="inline-field" style="width:130px">
+                  <label for="addItemEst">Est. Unit Price (₹)</label>
+                  <input id="addItemEst" type="number" min="0" step="0.01" value="0" placeholder="0.00">
+                </div>
+                <button type="submit" class="button primary">＋ Add Item</button>
+              </form>
+
+              ${!list.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◇</div><h4>No items in this list</h4><p>Select a product above to add it to this shopping list.</p></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:48px">Bought</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th class="num">Est. Unit (₹)</th>
+                    <th class="num">Est. Line Total</th>
+                    <th class="num">Actual Paid (₹)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.items.map((it) => `
+                    <tr class="${it.purchased ? "item-purchased-row" : ""}">
+                      <td><input type="checkbox" aria-label="Mark ${R.escapeHTML(it.productName)} purchased" data-toggle-item="${it.id}" ${it.purchased ? "checked" : ""}></td>
+                      <td><strong>${R.escapeHTML(it.productName)}</strong></td>
+                      <td><input class="inline-qty-input" type="number" min="0.1" step="0.1" value="${it.quantity}" aria-label="Quantity for ${R.escapeHTML(it.productName)}" data-qty-item="${it.id}"></td>
+                      <td>
+                        <select class="inline-unit-select" aria-label="Unit for ${R.escapeHTML(it.productName)}" data-unit-item="${it.id}">
+                          ${units.map((u) => `<option value="${u}" ${it.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+                        </select>
+                      </td>
+                      <td class="num">${R.formatPaise(it.estimatedUnitPaise)}</td>
+                      <td class="num">${R.formatPaise(Math.round(it.quantity * it.estimatedUnitPaise))}</td>
+                      <td class="num">
+                        <input class="inline-qty-input" style="width:88px" type="number" min="0" step="0.01" value="${R.paiseToRupeesString(it.actualPaidPaise)}" aria-label="Actual paid in rupees for ${R.escapeHTML(it.productName)}" data-actual-item="${it.id}" ${!it.purchased ? "disabled title='Mark purchased to enter actual paid'" : ""}>
+                      </td>
+                      <td><button type="button" class="action-link danger" data-remove-item="${it.id}">Remove</button></td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>`}
+            </section>
+          `;
+
+          document.getElementById("backToListsBtn").addEventListener("click", () => { window.NammaListState.lists.detailId = null; this.render(); });
+          document.getElementById("detailStatusSelect").addEventListener("change", (e) => {
+            P.updateShoppingList(listId, { status: e.target.value });
+            UI.showToast(`List status updated to ${e.target.value}.`);
+            this.renderDetail(listId);
+          });
+          document.getElementById("detailEditBtn").addEventListener("click", () => this.openEditDialog(listId));
+          document.getElementById("detailDupBtn").addEventListener("click", () => {
+            const copy = P.duplicateShoppingList(listId);
+            if (copy) { UI.showToast(`Duplicated as "${copy.name}".`); window.NammaListState.lists.detailId = copy.id; this.renderDetail(copy.id); }
+          });
+
+          const prodSelect = document.getElementById("addItemProduct");
+          prodSelect.addEventListener("change", () => {
+            const opt = prodSelect.selectedOptions[0];
+            if (opt?.dataset.unit) document.getElementById("addItemUnit").value = opt.dataset.unit;
+          });
+
+          document.getElementById("addItemForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const prodId = prodSelect.value;
+            const qty = Number(document.getElementById("addItemQty").value);
+            const unit = document.getElementById("addItemUnit").value;
+            const estPaise = R.rupeesToPaise(document.getElementById("addItemEst").value || 0);
+            if (!prodId) { UI.showToast("Select a product from the catalogue."); prodSelect.focus(); return; }
+            if (!Number.isFinite(qty) || qty <= 0) { UI.showToast("Enter a valid quantity greater than 0."); return; }
+            if (estPaise === null) { UI.showToast("Enter a valid estimated price."); return; }
+            const prod = P.listProducts().find((p) => p.id === prodId);
+            P.addListItem(listId, {
+              productId: prod.id,
+              productName: prod.name,
+              categoryId: prod.categoryId,
+              quantity: qty,
+              unit,
+              estimatedUnitPaise: estPaise
+            });
+            UI.showToast(`Added ${prod.name} to list.`);
+            this.renderDetail(listId);
+          });
+
+          main.querySelectorAll("[data-toggle-item]").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              const item = list.items.find((i) => i.id === cb.dataset.toggleItem);
+              const nextPurchased = cb.checked;
+              const defaultActual = nextPurchased && item.actualPaidPaise === 0 ? Math.round(item.quantity * item.estimatedUnitPaise) : item.actualPaidPaise;
+              P.updateListItem(listId, item.id, { purchased: nextPurchased, actualPaidPaise: nextPurchased ? defaultActual : 0 });
+              this.renderDetail(listId);
+            });
+          });
+          main.querySelectorAll("[data-qty-item]").forEach((inp) => {
+            inp.addEventListener("change", () => {
+              const val = Number(inp.value);
+              if (!Number.isFinite(val) || val <= 0) { UI.showToast("Quantity must be greater than 0."); this.renderDetail(listId); return; }
+              P.updateListItem(listId, inp.dataset.qtyItem, { quantity: val });
+              this.renderDetail(listId);
+            });
+          });
+          main.querySelectorAll("[data-unit-item]").forEach((sel) => {
+            sel.addEventListener("change", () => {
+              P.updateListItem(listId, sel.dataset.unitItem, { unit: sel.value });
+              this.renderDetail(listId);
+            });
+          });
+          main.querySelectorAll("[data-actual-item]").forEach((inp) => {
+            inp.addEventListener("change", () => {
+              const paise = R.rupeesToPaise(inp.value);
+              if (paise === null) { UI.showToast("Enter a valid actual amount."); this.renderDetail(listId); return; }
+              P.updateListItem(listId, inp.dataset.actualItem, { actualPaidPaise: paise });
+              this.renderDetail(listId);
+            });
+          });
+          main.querySelectorAll("[data-remove-item]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              P.removeListItem(listId, btn.dataset.removeItem);
+              UI.showToast("Item removed from list.");
+              this.renderDetail(listId);
+            });
+          });
+
+          document.getElementById("recordPurchaseBtn").addEventListener("click", () => {
+            const purchasedItems = list.items.filter((i) => i.purchased);
+            if (!purchasedItems.length) return;
+            const cats = P.listCategories();
+            UI.openDialog({
+              title: "Record Completed Purchase",
+              description: `Create a historical purchase snapshot from the ${purchasedItems.length} purchased item(s) (${R.formatPaise(actTotal)} actual total).`,
+              icon: "▤",
+              confirmText: "Save Purchase Record",
+              fields: `
+                <div class="form-field"><label for="purShop">Shop Name (optional)</label><input id="purShop" type="text" placeholder="e.g. Sri Lakshmi Stores"></div>
+                <div class="form-field"><label for="purDate">Purchase Date</label><input id="purDate" type="date" value="${P.todayISO()}" required></div>`,
+              onConfirm: () => {
+                const shopName = document.getElementById("purShop").value.trim();
+                const purchaseDate = document.getElementById("purDate").value || P.todayISO();
+                const snapshotItems = purchasedItems.map((it) => ({
+                  productId: it.productId,
+                  productName: it.productName,
+                  categoryName: cats.find((c) => c.id === it.categoryId)?.name || "Uncategorized",
+                  quantity: it.quantity,
+                  unit: it.unit,
+                  actualPaidPaise: it.actualPaidPaise
+                }));
+                P.recordCompletedPurchase({ sourceListId: list.id, tripName: list.name, shopName, purchaseDate, items: snapshotItems });
+                P.updateShoppingList(list.id, { status: "Completed" });
+                UI.closeDialog();
+                UI.showToast("Completed purchase recorded in Purchase History.");
+                this.renderDetail(listId);
+              }
+            });
+          });
+        },
+
+        openCreateDialog(onDone) {
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          UI.openDialog({
+            title: "Create Shopping List",
+            description: "Create a new shopping list in your local passbook.",
+            icon: "＋",
+            confirmText: "Create List",
+            fields: `
+              <div class="form-field"><label for="listNameInput">List Name *</label><input id="listNameInput" type="text" required placeholder="e.g. Weekend Groceries"><span class="field-error" id="listNameInputError"></span></div>
+              <div class="form-field"><label for="listStatusInput">Initial Status</label><select id="listStatusInput"><option value="Draft">Draft</option><option value="Active" selected>Active</option></select></div>
+              <div class="form-field"><label for="listNotesInput">Notes (optional)</label><input id="listNotesInput" type="text" placeholder="Optional trip notes"></div>`,
+            onConfirm: () => {
+              const fields = document.getElementById("actionDialogFields");
+              V.clearErrors(fields);
+              const name = document.getElementById("listNameInput").value.trim();
+              if (!name) { V.setError("listNameInput", "List name is required."); return; }
+              const status = document.getElementById("listStatusInput").value;
+              const notes = document.getElementById("listNotesInput").value;
+              const created = window.NammaListDemoProvider.createShoppingList({ name, status, notes });
+              UI.closeDialog();
+              UI.showToast(`Created "${created.name}".`);
+              if (onDone) onDone();
+              else this.render();
+            }
+          });
+        },
+
+        openEditDialog(id) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          const list = P.getShoppingList(id);
+          if (!list) return;
+          UI.openDialog({
+            title: "Edit Shopping List",
+            description: "Update list name, status, or notes.",
+            icon: "✎",
+            confirmText: "Save Changes",
+            fields: `
+              <div class="form-field"><label for="editListName">List Name *</label><input id="editListName" type="text" value="${R.escapeHTML(list.name)}" required><span class="field-error" id="editListNameError"></span></div>
+              <div class="form-field"><label for="editListStatus">Status</label><select id="editListStatus">${["Draft", "Active", "Completed"].map((s) => `<option value="${s}" ${list.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+              <div class="form-field"><label for="editListNotes">Notes</label><input id="editListNotes" type="text" value="${R.escapeHTML(list.notes || "")}"></div>`,
+            onConfirm: () => {
+              V.clearErrors(document.getElementById("actionDialogFields"));
+              const name = document.getElementById("editListName").value.trim();
+              if (!name) { V.setError("editListName", "List name is required."); return; }
+              P.updateShoppingList(id, {
+                name,
+                status: document.getElementById("editListStatus").value,
+                notes: document.getElementById("editListNotes").value
+              });
+              UI.closeDialog();
+              UI.showToast("Shopping list updated.");
+              this.render();
+            }
+          });
+        },
+
+        openDeleteDialog(id) {
+          const P = window.NammaListDemoProvider;
+          const UI = window.NammaListUI;
+          const list = P.getShoppingList(id);
+          if (!list) return;
+          UI.openDialog({
+            title: "Delete Shopping List?",
+            description: `Delete "${list.name}" and its ${list.items.length} item(s)? This cannot be undone in the current session.`,
+            icon: "♲",
+            danger: true,
+            confirmText: "Delete List",
+            onConfirm: () => {
+              P.deleteShoppingList(id);
+              if (window.NammaListState.lists.detailId === id) window.NammaListState.lists.detailId = null;
+              UI.closeDialog();
+              UI.showToast(`Deleted "${list.name}".`);
+              this.render();
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 8. MODULE 2: PRODUCT CATALOGUE
+       * ========================================================================= */
+      window.NammaListCatalogue = {
+        render() {
+          const st = window.NammaListState.catalogue;
+          if (st.detailId) { this.renderDetail(st.detailId); return; }
+
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const products = P.listProducts();
+          const categories = P.listCategories();
+          const catMap = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+
+          const q = st.search.trim().toLowerCase();
+          let filtered = products.filter((p) => {
+            const matchCat = st.categoryId === "All" || p.categoryId === st.categoryId;
+            const matchStatus = st.status === "All" || p.status === st.status;
+            const matchQ = !q || p.name.toLowerCase().includes(q) || (catMap[p.categoryId] || "").toLowerCase().includes(q);
+            return matchCat && matchStatus && matchQ;
+          });
+
+          filtered = UI.sortRows(filtered, st.sortBy, st.sortDir, {
+            name: (p) => p.name.toLowerCase(),
+            category: (p) => (catMap[p.categoryId] || "").toLowerCase(),
+            defaultUnit: (p) => p.defaultUnit,
+            status: (p) => p.status,
+            createdDate: (p) => p.createdDate
+          });
+
+          const pageInfo = UI.paginate(filtered, st);
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Product Catalogue — manage personal products, default units, categories, and active/archived status.")}
+            <section class="table-card">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <input id="catSearch" class="filter-input" type="search" value="${R.escapeHTML(st.search)}" placeholder="Search products..." aria-label="Search products">
+                  <select id="catCategoryFilter" class="filter-select" aria-label="Filter by category">
+                    <option value="All">All Categories</option>
+                    ${categories.map((c) => `<option value="${c.id}" ${st.categoryId === c.id ? "selected" : ""}>${R.escapeHTML(c.name)}</option>`).join("")}
+                  </select>
+                  <select id="catStatusFilter" class="filter-select" aria-label="Filter by status">
+                    ${["Active", "Archived", "All"].map((s) => `<option value="${s}" ${st.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="button primary" id="addProductBtn">＋ Add Product</button>
+                </div>
+              </div>
+              ${!pageInfo.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◇</div><h4>No products found</h4><p>Adjust your filters or add a new product to the catalogue.</p><button type="button" class="button primary" id="emptyAddProdBtn">Add Product</button></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${UI.sortHeader("Product Name", "name", st)}
+                    ${UI.sortHeader("Category", "category", st)}
+                    ${UI.sortHeader("Default Unit", "defaultUnit", st)}
+                    ${UI.sortHeader("Status", "status", st)}
+                    ${UI.sortHeader("Created Date", "createdDate", st)}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageInfo.items.map((p) => `
+                    <tr>
+                      <td><strong>${R.escapeHTML(p.name)}</strong></td>
+                      <td>${R.escapeHTML(catMap[p.categoryId] || "Uncategorized")}</td>
+                      <td>${R.escapeHTML(p.defaultUnit)}</td>
+                      <td><span class="status-badge status-${p.status.toLowerCase()}">${p.status}</span></td>
+                      <td>${R.formatDate(p.createdDate)}</td>
+                      <td>
+                        <div class="row-actions">
+                          <button type="button" class="action-link" data-view-prod="${p.id}">Detail</button>
+                          <button type="button" class="action-link" data-edit-prod="${p.id}">Edit</button>
+                          <button type="button" class="action-link ${p.status === "Active" ? "danger" : ""}" data-toggle-prod="${p.id}">${p.status === "Active" ? "Archive" : "Restore"}</button>
+                        </div>
+                      </td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>`}
+              ${UI.paginationMarkup(pageInfo, st)}
+            </section>
+          `;
+
+          document.getElementById("catSearch").addEventListener("input", (e) => { st.search = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("catCategoryFilter").addEventListener("change", (e) => { st.categoryId = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("catStatusFilter").addEventListener("change", (e) => { st.status = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("addProductBtn").addEventListener("click", () => this.openProductDialog());
+          document.getElementById("emptyAddProdBtn")?.addEventListener("click", () => this.openProductDialog());
+          main.querySelectorAll("[data-view-prod]").forEach((b) => b.addEventListener("click", () => { st.detailId = b.dataset.viewProd; this.render(); }));
+          main.querySelectorAll("[data-edit-prod]").forEach((b) => b.addEventListener("click", () => this.openProductDialog(b.dataset.editProd)));
+          main.querySelectorAll("[data-toggle-prod]").forEach((b) => b.addEventListener("click", () => this.toggleArchive(b.dataset.toggleProd)));
+          UI.bindTableControls(main, st, () => this.render());
+        },
+
+        renderDetail(productId) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const prod = P.listProducts().find((p) => p.id === productId);
+          if (!prod) { window.NammaListState.catalogue.detailId = null; this.render(); return; }
+          const cat = P.listCategories().find((c) => c.id === prod.categoryId);
+          const prices = P.listPriceRecords().filter((r) => r.productId === prod.id || r.productName.toLowerCase() === prod.name.toLowerCase());
+          const purchases = P.listPurchases().flatMap((pur) => pur.items.filter((i) => i.productId === prod.id).map((i) => ({ ...i, date: pur.purchaseDate, shopName: pur.shopName })));
+
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            <div class="detail-header">
+              <div class="detail-title-group">
+                <button type="button" class="button secondary sm" id="backToCatBtn">← Back to Catalogue</button>
+                <h2>${R.escapeHTML(prod.name)}</h2>
+                <span class="status-badge status-${prod.status.toLowerCase()}">${prod.status}</span>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="button secondary" id="editDetailProdBtn">Edit Product</button>
+                <button type="button" class="button ${prod.status === "Active" ? "danger" : "primary"}" id="archiveDetailProdBtn">${prod.status === "Active" ? "Archive Product" : "Restore Product"}</button>
+              </div>
+            </div>
+            <section class="table-card" style="margin-bottom:16px">
+              <div class="meta-grid">
+                <div class="meta-item"><span>Category</span><strong>${R.escapeHTML(cat?.name || "Uncategorized")}</strong></div>
+                <div class="meta-item"><span>Default Unit</span><strong>${R.escapeHTML(prod.defaultUnit)}</strong></div>
+                <div class="meta-item"><span>Created Date</span><strong>${R.formatDate(prod.createdDate)}</strong></div>
+              </div>
+            </section>
+            <div class="reports-grid">
+              <section class="table-card">
+                <div class="card-header"><h3>Recorded Price Quotes & Estimates</h3><span class="card-note">${prices.length} record(s)</span></div>
+                ${!prices.length ? `<div class="empty-state"><p>No price records logged for this product yet.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Date</th><th>Qty/Unit</th><th class="num">Price</th><th>Source</th><th>Shop</th></tr></thead>
+                <tbody>${prices.map((r) => `<tr><td>${R.formatDate(r.recordedDate)}</td><td>${r.quantity} ${R.escapeHTML(r.unit)}</td><td class="num"><strong>${R.formatPaise(r.pricePaise)}</strong></td><td>${R.priceSourceLabel(r.source)}</td><td>${R.escapeHTML(r.shopName || "—")}</td></tr>`).join("")}</tbody></table>`}
+              </section>
+              <section class="table-card">
+                <div class="card-header"><h3>Completed Purchase Occurrences</h3><span class="card-note">${purchases.length} purchase(s)</span></div>
+                ${!purchases.length ? `<div class="empty-state"><p>No completed purchases for this product yet.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Date</th><th>Qty</th><th class="num">Actual Paid</th><th>Shop</th></tr></thead>
+                <tbody>${purchases.map((p) => `<tr><td>${R.formatDate(p.date)}</td><td>${p.quantity} ${R.escapeHTML(p.unit)}</td><td class="num"><strong>${R.formatPaise(p.actualPaidPaise)}</strong></td><td>${R.escapeHTML(p.shopName || "—")}</td></tr>`).join("")}</tbody></table>`}
+              </section>
+            </div>
+          `;
+          document.getElementById("backToCatBtn").addEventListener("click", () => { window.NammaListState.catalogue.detailId = null; this.render(); });
+          document.getElementById("editDetailProdBtn").addEventListener("click", () => this.openProductDialog(prod.id));
+          document.getElementById("archiveDetailProdBtn").addEventListener("click", () => this.toggleArchive(prod.id));
+        },
+
+        openProductDialog(editId = null, onDone = null) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          const existing = editId ? P.listProducts().find((p) => p.id === editId) : null;
+          const activeCats = P.listCategories().filter((c) => c.status === "Active" || c.id === existing?.categoryId);
+          const units = P.getUnits();
+
+          UI.openDialog({
+            title: existing ? "Edit Product" : "Add Product",
+            description: existing ? "Update product details in your catalogue." : "Add a new product to your personal catalogue.",
+            icon: "◇",
+            confirmText: existing ? "Save Changes" : "Add Product",
+            fields: `
+              <div class="form-field"><label for="prodNameInput">Product Name *</label><input id="prodNameInput" type="text" value="${R.escapeHTML(existing?.name || "")}" required placeholder="e.g. Ragi Flour"><span class="field-error" id="prodNameInputError"></span></div>
+              <div class="form-row-2">
+                <div class="form-field"><label for="prodCatInput">Category *</label><select id="prodCatInput">${activeCats.map((c) => `<option value="${c.id}" ${existing?.categoryId === c.id ? "selected" : ""}>${R.escapeHTML(c.name)}</option>`).join("")}</select><span class="field-error" id="prodCatInputError"></span></div>
+                <div class="form-field"><label for="prodUnitInput">Default Unit *</label><select id="prodUnitInput">${units.map((u) => `<option value="${u}" ${existing?.defaultUnit === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+              </div>`,
+            onConfirm: () => {
+              V.clearErrors(document.getElementById("actionDialogFields"));
+              const name = document.getElementById("prodNameInput").value.trim();
+              const categoryId = document.getElementById("prodCatInput").value;
+              const defaultUnit = document.getElementById("prodUnitInput").value;
+              if (!name) { V.setError("prodNameInput", "Product name is required."); return; }
+              if (R.isDuplicateProductName(name, P.listProducts(), editId)) {
+                V.setError("prodNameInput", "A product with this name already exists in your catalogue.");
+                return;
+              }
+              if (existing) {
+                P.updateProduct(existing.id, { name, categoryId, defaultUnit });
+                UI.showToast(`Updated "${name}".`);
+              } else {
+                P.createProduct({ name, categoryId, defaultUnit });
+                UI.showToast(`Added "${name}" to catalogue.`);
+              }
+              UI.closeDialog();
+              if (onDone) onDone(); else this.render();
+            }
+          });
+        },
+
+        toggleArchive(id) {
+          const P = window.NammaListDemoProvider;
+          const UI = window.NammaListUI;
+          const prod = P.listProducts().find((p) => p.id === id);
+          if (!prod) return;
+          const next = prod.status === "Active" ? "Archived" : "Active";
+          UI.openDialog({
+            title: `${next === "Archived" ? "Archive" : "Restore"} Product?`,
+            description: next === "Archived" ? `Archive "${prod.name}"? It will be hidden from active list pickers but preserved in historical records.` : `Restore "${prod.name}" to Active status?`,
+            icon: "◇",
+            danger: next === "Archived",
+            confirmText: next === "Archived" ? "Archive" : "Restore",
+            onConfirm: () => {
+              P.setProductStatus(id, next);
+              UI.closeDialog();
+              UI.showToast(`"${prod.name}" is now ${next}.`);
+              this.render();
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 9. MODULE 3: CATEGORIES
+       * ========================================================================= */
+      window.NammaListCategories = {
+        render() {
+          const st = window.NammaListState.categories;
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const categories = P.listCategories();
+          const products = P.listProducts();
+          const countFor = (catId) => products.filter((p) => p.categoryId === catId).length;
+
+          const q = st.search.trim().toLowerCase();
+          let filtered = categories.filter((c) => {
+            const matchStatus = st.status === "All" || c.status === st.status;
+            const matchQ = !q || c.name.toLowerCase().includes(q);
+            return matchStatus && matchQ;
+          });
+
+          filtered = UI.sortRows(filtered, st.sortBy, st.sortDir, {
+            name: (c) => c.name.toLowerCase(),
+            productCount: (c) => countFor(c.id),
+            status: (c) => c.status,
+            createdDate: (c) => c.createdDate
+          });
+
+          const pageInfo = UI.paginate(filtered, st);
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Categories — organize products and safely reassign products before deleting non-empty categories.")}
+            <section class="table-card">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <input id="catsSearch" class="filter-input" type="search" value="${R.escapeHTML(st.search)}" placeholder="Search categories..." aria-label="Search categories">
+                  <select id="catsStatusFilter" class="filter-select" aria-label="Filter by status">
+                    ${["All", "Active", "Archived"].map((s) => `<option value="${s}" ${st.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="button primary" id="newCatBtn">＋ New Category</button>
+                </div>
+              </div>
+              ${!pageInfo.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">⌑</div><h4>No categories found</h4><p>Create a category to group your products.</p><button type="button" class="button primary" id="emptyNewCatBtn">Create Category</button></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${UI.sortHeader("Category Name", "name", st)}
+                    ${UI.sortHeader("Products", "productCount", st, true)}
+                    ${UI.sortHeader("Status", "status", st)}
+                    ${UI.sortHeader("Created Date", "createdDate", st)}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageInfo.items.map((c) => {
+                    const cnt = countFor(c.id);
+                    return `
+                    <tr>
+                      <td><strong>${R.escapeHTML(c.name)}</strong></td>
+                      <td class="num">${cnt}</td>
+                      <td><span class="status-badge status-${c.status.toLowerCase()}">${c.status}</span></td>
+                      <td>${R.formatDate(c.createdDate)}</td>
+                      <td>
+                        <div class="row-actions">
+                          <button type="button" class="action-link" data-rename-cat="${c.id}">Rename</button>
+                          <button type="button" class="action-link" data-archive-cat="${c.id}">${c.status === "Active" ? "Archive" : "Restore"}</button>
+                          <button type="button" class="action-link danger" data-delete-cat="${c.id}">Delete</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>`}
+              ${UI.paginationMarkup(pageInfo, st)}
+            </section>
+          `;
+
+          document.getElementById("catsSearch").addEventListener("input", (e) => { st.search = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("catsStatusFilter").addEventListener("change", (e) => { st.status = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("newCatBtn").addEventListener("click", () => this.openCategoryDialog());
+          document.getElementById("emptyNewCatBtn")?.addEventListener("click", () => this.openCategoryDialog());
+          main.querySelectorAll("[data-rename-cat]").forEach((b) => b.addEventListener("click", () => this.openCategoryDialog(b.dataset.renameCat)));
+          main.querySelectorAll("[data-archive-cat]").forEach((b) => b.addEventListener("click", () => {
+            const cat = P.listCategories().find((c) => c.id === b.dataset.archiveCat);
+            if (!cat) return;
+            const next = cat.status === "Active" ? "Archived" : "Active";
+            P.setCategoryStatus(cat.id, next);
+            UI.showToast(`Category "${cat.name}" set to ${next}.`);
+            this.render();
+          }));
+          main.querySelectorAll("[data-delete-cat]").forEach((b) => b.addEventListener("click", () => this.openDeleteDialog(b.dataset.deleteCat)));
+          UI.bindTableControls(main, st, () => this.render());
+        },
+
+        openCategoryDialog(editId = null) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          const existing = editId ? P.listCategories().find((c) => c.id === editId) : null;
+          UI.openDialog({
+            title: existing ? "Rename Category" : "Create Category",
+            description: existing ? "Rename this product category." : "Add a new category for your products.",
+            icon: "⌑",
+            confirmText: existing ? "Save Name" : "Create Category",
+            fields: `<div class="form-field"><label for="catNameInput">Category Name *</label><input id="catNameInput" type="text" value="${R.escapeHTML(existing?.name || "")}" required placeholder="e.g. Snacks & Dry Fruits"><span class="field-error" id="catNameInputError"></span></div>`,
+            onConfirm: () => {
+              V.clearErrors(document.getElementById("actionDialogFields"));
+              const name = document.getElementById("catNameInput").value.trim();
+              if (!name) { V.setError("catNameInput", "Category name is required."); return; }
+              if (R.isDuplicateCategoryName(name, P.listCategories(), editId)) {
+                V.setError("catNameInput", "A category with this name already exists.");
+                return;
+              }
+              if (existing) { P.renameCategory(existing.id, name); UI.showToast(`Renamed category to "${name}".`); }
+              else { P.createCategory(name); UI.showToast(`Created category "${name}".`); }
+              UI.closeDialog();
+              this.render();
+            }
+          });
+        },
+
+        openDeleteDialog(id) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          const cat = P.listCategories().find((c) => c.id === id);
+          if (!cat) return;
+          const linkedCount = P.listProducts().filter((p) => p.categoryId === id).length;
+          const otherCats = P.listCategories().filter((c) => c.id !== id && c.status === "Active");
+
+          if (linkedCount > 0 && !otherCats.length) {
+            UI.showToast("Create another active category before deleting the last category with products.");
+            return;
+          }
+
+          UI.openDialog({
+            title: "Delete Category?",
+            description: linkedCount > 0
+              ? `"${cat.name}" currently contains ${linkedCount} product(s). Select a category to reassign them to before deleting.`
+              : `Delete empty category "${cat.name}"?`,
+            icon: "♲",
+            danger: true,
+            confirmText: linkedCount > 0 ? "Reassign & Delete" : "Delete Category",
+            fields: linkedCount > 0 ? `
+              <div class="form-field">
+                <label for="reassignCatSelect">Reassign ${linkedCount} product(s) to *</label>
+                <select id="reassignCatSelect" required>
+                  <option value="">-- Select target category --</option>
+                  ${otherCats.map((c) => `<option value="${c.id}">${R.escapeHTML(c.name)}</option>`).join("")}
+                </select>
+                <span class="field-error" id="reassignCatSelectError"></span>
+              </div>` : "",
+            onConfirm: () => {
+              if (linkedCount > 0) {
+                V.clearErrors(document.getElementById("actionDialogFields"));
+                const targetId = document.getElementById("reassignCatSelect").value;
+                if (!targetId) { V.setError("reassignCatSelect", "Please choose a category for product reassignment."); return; }
+                P.deleteCategory(id, targetId);
+                UI.showToast(`Reassigned ${linkedCount} product(s) and deleted "${cat.name}".`);
+              } else {
+                P.deleteCategory(id, null);
+                UI.showToast(`Deleted "${cat.name}".`);
+              }
+              UI.closeDialog();
+              this.render();
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 10. MODULE 4: PRICE HISTORY
+       * ========================================================================= */
+      window.NammaListPriceHistory = {
+        render() {
+          const st = window.NammaListState.prices;
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const records = P.listPriceRecords();
+          const products = P.listProducts();
+
+          const q = st.search.trim().toLowerCase();
+          let filtered = records.filter((r) => {
+            const matchProd = st.productId === "All" || r.productId === st.productId || r.productName === st.productId;
+            const matchSource = st.source === "All" || r.source === st.source;
+            const matchFrom = !st.dateFrom || r.recordedDate >= st.dateFrom;
+            const matchTo = !st.dateTo || r.recordedDate <= st.dateTo;
+            const matchQ = !q || r.productName.toLowerCase().includes(q) || (r.shopName || "").toLowerCase().includes(q);
+            return matchProd && matchSource && matchFrom && matchTo && matchQ;
+          });
+
+          filtered = UI.sortRows(filtered, st.sortBy, st.sortDir, {
+            productName: (r) => r.productName.toLowerCase(),
+            pricePaise: (r) => r.pricePaise,
+            source: (r) => r.source,
+            shopName: (r) => (r.shopName || "").toLowerCase(),
+            recordedDate: (r) => r.recordedDate
+          });
+
+          // Historical price comparison summary for filtered set
+          const compPrices = filtered.map((r) => r.pricePaise);
+          const minP = compPrices.length ? Math.min(...compPrices) : null;
+          const maxP = compPrices.length ? Math.max(...compPrices) : null;
+          const avgP = compPrices.length ? Math.round(compPrices.reduce((a, b) => a + b, 0) / compPrices.length) : null;
+          const latestQuoted = filtered.find((r) => r.source === "shopkeeper_quoted");
+          const latestEst = filtered.find((r) => r.source === "customer_estimate");
+
+          const pageInfo = UI.paginate(filtered, st);
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Personal Price Log — entries are shopkeeper_quoted or customer_estimate only, never verified market prices.", true)}
+            <section class="table-card">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <input id="priceSearch" class="filter-input" type="search" value="${R.escapeHTML(st.search)}" placeholder="Search product or shop..." aria-label="Search price records">
+                  <select id="priceProdFilter" class="filter-select" aria-label="Filter by product">
+                    <option value="All">All Products</option>
+                    ${products.map((p) => `<option value="${p.id}" ${st.productId === p.id ? "selected" : ""}>${R.escapeHTML(p.name)}</option>`).join("")}
+                  </select>
+                  <select id="priceSourceFilter" class="filter-select" aria-label="Filter by price source">
+                    <option value="All">All Sources</option>
+                    ${R.ALLOWED_PRICE_SOURCES.map((s) => `<option value="${s.value}" ${st.source === s.value ? "selected" : ""}>${s.label}</option>`).join("")}
+                  </select>
+                  <input id="priceDateFrom" class="filter-input filter-date" type="date" value="${st.dateFrom}" aria-label="From date">
+                  <input id="priceDateTo" class="filter-input filter-date" type="date" value="${st.dateTo}" aria-label="To date">
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="button primary" id="addPriceBtn">＋ Add Price Record</button>
+                </div>
+              </div>
+
+              <div class="comparison-grid" aria-label="Historical price comparison">
+                <div class="comparison-stat"><span>Lowest Recorded</span><strong>${minP !== null ? R.formatPaise(minP) : "—"}</strong><small>${filtered.length} matching record(s)</small></div>
+                <div class="comparison-stat"><span>Highest Recorded</span><strong>${maxP !== null ? R.formatPaise(maxP) : "—"}</strong><small>Across filtered entries</small></div>
+                <div class="comparison-stat"><span>Average Recorded</span><strong>${avgP !== null ? R.formatPaise(avgP) : "—"}</strong><small>Not a market benchmark</small></div>
+                <div class="comparison-stat"><span>Latest Quote vs Estimate</span><strong>${latestQuoted ? R.formatPaise(latestQuoted.pricePaise) : "—"} / ${latestEst ? R.formatPaise(latestEst.pricePaise) : "—"}</strong><small>Quoted / Estimate</small></div>
+              </div>
+
+              ${!pageInfo.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◷</div><h4>No price records match</h4><p>Adjust filters or record a shopkeeper quote / personal estimate.</p><button type="button" class="button primary" id="emptyAddPriceBtn">Add Price Record</button></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${UI.sortHeader("Product", "productName", st)}
+                    <th>Qty / Unit</th>
+                    ${UI.sortHeader("Recorded Price", "pricePaise", st, true)}
+                    ${UI.sortHeader("Price Source", "source", st)}
+                    ${UI.sortHeader("Shop Name", "shopName", st)}
+                    ${UI.sortHeader("Recorded Date", "recordedDate", st)}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageInfo.items.map((r) => `
+                    <tr>
+                      <td><strong>${R.escapeHTML(r.productName)}</strong></td>
+                      <td>${r.quantity} ${R.escapeHTML(r.unit)}</td>
+                      <td class="num"><strong>${R.formatPaise(r.pricePaise)}</strong><br><small style="color:var(--muted)">${r.pricePaise} paise</small></td>
+                      <td><span class="source-badge ${r.source === "shopkeeper_quoted" ? "source-shop" : "source-estimate"}"><span class="source-dot"></span>${R.priceSourceLabel(r.source)}</span></td>
+                      <td>${r.shopName ? R.escapeHTML(r.shopName) : "—"}</td>
+                      <td>${R.formatDate(r.recordedDate)}</td>
+                      <td>
+                        <div class="row-actions">
+                          <button type="button" class="action-link" data-edit-price="${r.id}">Edit</button>
+                          <button type="button" class="action-link danger" data-del-price="${r.id}">Delete</button>
+                        </div>
+                      </td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>`}
+              ${UI.paginationMarkup(pageInfo, st)}
+            </section>
+          `;
+
+          document.getElementById("priceSearch").addEventListener("input", (e) => { st.search = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("priceProdFilter").addEventListener("change", (e) => { st.productId = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("priceSourceFilter").addEventListener("change", (e) => { st.source = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("priceDateFrom").addEventListener("change", (e) => { st.dateFrom = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("priceDateTo").addEventListener("change", (e) => { st.dateTo = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("addPriceBtn").addEventListener("click", () => this.openPriceDialog());
+          document.getElementById("emptyAddPriceBtn")?.addEventListener("click", () => this.openPriceDialog());
+          main.querySelectorAll("[data-edit-price]").forEach((b) => b.addEventListener("click", () => this.openPriceDialog(b.dataset.editPrice)));
+          main.querySelectorAll("[data-del-price]").forEach((b) => b.addEventListener("click", () => this.openDeleteDialog(b.dataset.delPrice)));
+          UI.bindTableControls(main, st, () => this.render());
+        },
+
+        openPriceDialog(editId = null, onDone = null) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const V = window.NammaListValidation;
+          const existing = editId ? P.listPriceRecords().find((r) => r.id === editId) : null;
+          const products = P.listProducts().filter((p) => p.status === "Active" || p.id === existing?.productId);
+          const units = P.getUnits();
+
+          UI.openDialog({
+            title: existing ? "Edit Price Record" : "Add Price Record",
+            description: "Save a personal shopkeeper quote or customer estimate (stored as integer paise). Never treated as a verified market price.",
+            icon: "◷",
+            confirmText: existing ? "Save Changes" : "Save Price Record",
+            fields: `
+              <div class="form-field"><label for="prProd">Product *</label><select id="prProd">${products.map((p) => `<option value="${p.id}" data-unit="${p.defaultUnit}" ${existing?.productId === p.id ? "selected" : ""}>${R.escapeHTML(p.name)}</option>`).join("")}</select></div>
+              <div class="form-row-2">
+                <div class="form-field"><label for="prQty">Quantity *</label><input id="prQty" type="number" min="0.1" step="0.1" value="${existing?.quantity ?? 1}" required><span class="field-error" id="prQtyError"></span></div>
+                <div class="form-field"><label for="prUnit">Unit *</label><select id="prUnit">${units.map((u) => `<option value="${u}" ${(existing?.unit || products[0]?.defaultUnit) === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field"><label for="prRupees">Price (INR ₹) *</label><input id="prRupees" type="number" min="0" step="0.01" value="${existing ? R.paiseToRupeesString(existing.pricePaise) : ""}" required placeholder="e.g. 168.00"><span class="form-hint">Stored as integer paise</span><span class="field-error" id="prRupeesError"></span></div>
+                <div class="form-field"><label for="prSource">Price Source *</label><select id="prSource">${R.ALLOWED_PRICE_SOURCES.map((s) => `<option value="${s.value}" ${existing?.source === s.value ? "selected" : ""}>${s.label}</option>`).join("")}</select></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field"><label for="prShop">Shop Name (optional)</label><input id="prShop" type="text" value="${R.escapeHTML(existing?.shopName || "")}" placeholder="Optional"></div>
+                <div class="form-field"><label for="prDate">Recorded Date *</label><input id="prDate" type="date" value="${existing?.recordedDate || P.todayISO()}" required></div>
+              </div>`,
+            onConfirm: () => {
+              V.clearErrors(document.getElementById("actionDialogFields"));
+              const prodId = document.getElementById("prProd").value;
+              const prod = products.find((p) => p.id === prodId);
+              const qty = Number(document.getElementById("prQty").value);
+              const pricePaise = R.rupeesToPaise(document.getElementById("prRupees").value);
+              const source = document.getElementById("prSource").value;
+              if (!Number.isFinite(qty) || qty <= 0) { V.setError("prQty", "Enter quantity > 0."); return; }
+              if (pricePaise === null || document.getElementById("prRupees").value === "") { V.setError("prRupees", "Enter a valid non-negative price."); return; }
+              const payload = {
+                productId: prod.id,
+                productName: prod.name,
+                quantity: qty,
+                unit: document.getElementById("prUnit").value,
+                pricePaise,
+                source,
+                shopName: document.getElementById("prShop").value,
+                recordedDate: document.getElementById("prDate").value || P.todayISO()
+              };
+              if (existing) { P.updatePriceRecord(existing.id, payload); UI.showToast("Price record updated."); }
+              else { P.createPriceRecord(payload); UI.showToast("Price record saved."); }
+              UI.closeDialog();
+              if (onDone) onDone(); else this.render();
+            }
+          });
+        },
+
+        openDeleteDialog(id) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const rec = P.listPriceRecords().find((r) => r.id === id);
+          if (!rec) return;
+          UI.openDialog({
+            title: "Delete Price Record?",
+            description: `Delete recorded price for ${rec.productName} (${R.formatPaise(rec.pricePaise)}) on ${R.formatDate(rec.recordedDate)}?`,
+            icon: "♲",
+            danger: true,
+            confirmText: "Delete Record",
+            onConfirm: () => {
+              P.deletePriceRecord(id);
+              UI.closeDialog();
+              UI.showToast("Price record deleted.");
+              this.render();
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 11. MODULE 5: PURCHASE HISTORY
+       * ========================================================================= */
+      window.NammaListPurchaseHistory = {
+        render() {
+          const st = window.NammaListState.purchases;
+          if (st.detailId) { this.renderDetail(st.detailId); return; }
+
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+          const purchases = P.listPurchases();
+
+          const q = st.search.trim().toLowerCase();
+          let filtered = purchases.filter((p) => {
+            const matchFrom = !st.dateFrom || p.purchaseDate >= st.dateFrom;
+            const matchTo = !st.dateTo || p.purchaseDate <= st.dateTo;
+            const matchQ = !q || p.tripName.toLowerCase().includes(q) || (p.shopName || "").toLowerCase().includes(q)
+              || p.items.some((i) => i.productName.toLowerCase().includes(q));
+            return matchFrom && matchTo && matchQ;
+          });
+
+          filtered = UI.sortRows(filtered, st.sortBy, st.sortDir, {
+            purchaseDate: (p) => p.purchaseDate,
+            tripName: (p) => p.tripName.toLowerCase(),
+            items: (p) => p.items.length,
+            total: (p) => R.calcPurchaseTotalPaise(p)
+          });
+
+          const pageInfo = UI.paginate(filtered, st);
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Purchase History — shows only completed purchase snapshots. Incomplete or estimated lists are never included.")}
+            <section class="table-card">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <input id="purSearch" class="filter-input" type="search" value="${R.escapeHTML(st.search)}" placeholder="Search by product, trip, or shop..." aria-label="Search purchase history">
+                  <input id="purFrom" class="filter-input filter-date" type="date" value="${st.dateFrom}" aria-label="From date">
+                  <input id="purTo" class="filter-input filter-date" type="date" value="${st.dateTo}" aria-label="To date">
+                </div>
+              </div>
+              ${!pageInfo.items.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">▤</div><h4>No completed purchases found</h4><p>Complete a shopping list with purchased items to record a purchase here.</p></div></div>` : `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${UI.sortHeader("Purchase Date", "purchaseDate", st)}
+                    ${UI.sortHeader("Trip / List Name", "tripName", st)}
+                    <th>Shop</th>
+                    ${UI.sortHeader("Items Bought", "items", st, true)}
+                    ${UI.sortHeader("Actual Spending", "total", st, true)}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pageInfo.items.map((p) => `
+                    <tr>
+                      <td>${R.formatDate(p.purchaseDate)}</td>
+                      <td><strong>${R.escapeHTML(p.tripName)}</strong></td>
+                      <td>${p.shopName ? R.escapeHTML(p.shopName) : "—"}</td>
+                      <td class="num">${p.items.length}</td>
+                      <td class="num"><strong>${R.formatPaise(R.calcPurchaseTotalPaise(p))}</strong></td>
+                      <td>
+                        <div class="row-actions">
+                          <button type="button" class="action-link" data-view-pur="${p.id}">Detail</button>
+                          <button type="button" class="action-link" data-reuse-pur="${p.id}">Reuse as List</button>
+                        </div>
+                      </td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>`}
+              ${UI.paginationMarkup(pageInfo, st)}
+            </section>
+          `;
+
+          document.getElementById("purSearch").addEventListener("input", (e) => { st.search = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("purFrom").addEventListener("change", (e) => { st.dateFrom = e.target.value; st.page = 1; this.render(); });
+          document.getElementById("purTo").addEventListener("change", (e) => { st.dateTo = e.target.value; st.page = 1; this.render(); });
+          main.querySelectorAll("[data-view-pur]").forEach((b) => b.addEventListener("click", () => { st.detailId = b.dataset.viewPur; this.render(); }));
+          main.querySelectorAll("[data-reuse-pur]").forEach((b) => b.addEventListener("click", () => this.reuseList(b.dataset.reusePur)));
+          UI.bindTableControls(main, st, () => this.render());
+        },
+
+        renderDetail(purchaseId) {
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const pur = P.listPurchases().find((p) => p.id === purchaseId);
+          if (!pur) { window.NammaListState.purchases.detailId = null; this.render(); return; }
+          const total = R.calcPurchaseTotalPaise(pur);
+
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            <div class="detail-header">
+              <div class="detail-title-group">
+                <button type="button" class="button secondary sm" id="backToPurBtn">← Back to Purchase History</button>
+                <h2>${R.escapeHTML(pur.tripName)}</h2>
+                <span class="status-badge status-completed">Completed Purchase</span>
+              </div>
+              <button type="button" class="button primary" id="detailReuseBtn">Reuse as New Shopping List</button>
+            </div>
+            <section class="table-card" style="margin-bottom:16px">
+              <div class="meta-grid">
+                <div class="meta-item"><span>Purchase Date</span><strong>${R.formatDate(pur.purchaseDate)}</strong></div>
+                <div class="meta-item"><span>Shop</span><strong>${R.escapeHTML(pur.shopName || "Not specified")}</strong></div>
+                <div class="meta-item"><span>Total Actual Spending</span><strong>${R.formatPaise(total)}</strong></div>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Product (Snapshot)</th><th>Category (Snapshot)</th><th class="num">Purchased Qty</th><th>Unit</th><th class="num">Actual Paid</th></tr></thead>
+                <tbody>
+                  ${pur.items.map((it) => `
+                    <tr>
+                      <td><strong>${R.escapeHTML(it.productName)}</strong></td>
+                      <td>${R.escapeHTML(it.categoryName)}</td>
+                      <td class="num">${it.quantity}</td>
+                      <td>${R.escapeHTML(it.unit)}</td>
+                      <td class="num"><strong>${R.formatPaise(it.actualPaidPaise)}</strong></td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </section>
+          `;
+          document.getElementById("backToPurBtn").addEventListener("click", () => { window.NammaListState.purchases.detailId = null; this.render(); });
+          document.getElementById("detailReuseBtn").addEventListener("click", () => this.reuseList(pur.id));
+        },
+
+        reuseList(purchaseId) {
+          const newList = window.NammaListDemoProvider.reusePurchaseAsList(purchaseId);
+          if (!newList) return;
+          window.NammaListUI.showToast(`Created draft list "${newList.name}" from previous purchase.`);
+          window.NammaListState.lists.detailId = newList.id;
+          window.NammaListNavigation.navigate("Shopping Lists");
+        }
+      };
+
+      /* =========================================================================
+       * 12. MODULE 6: REPORTS
+       * ========================================================================= */
+      window.NammaListReports = {
+        render() {
+          const st = window.NammaListState.reports;
+          const P = window.NammaListDemoProvider;
+          const R = window.NammaListRules;
+          const UI = window.NammaListUI;
+
+          const purchases = P.listPurchases().filter((p) => {
+            const mFrom = !st.dateFrom || p.purchaseDate >= st.dateFrom;
+            const mTo = !st.dateTo || p.purchaseDate <= st.dateTo;
+            return mFrom && mTo;
+          });
+          const prices = P.listPriceRecords().filter((r) => {
+            const mFrom = !st.dateFrom || r.recordedDate >= st.dateFrom;
+            const mTo = !st.dateTo || r.recordedDate <= st.dateTo;
+            return mFrom && mTo;
+          });
+
+          // 1. Monthly Actual Spending
+          const monthlyMap = {};
+          purchases.forEach((p) => {
+            const ym = p.purchaseDate.slice(0, 7);
+            if (!monthlyMap[ym]) monthlyMap[ym] = { month: ym, trips: 0, items: 0, spendPaise: 0 };
+            monthlyMap[ym].trips += 1;
+            monthlyMap[ym].items += p.items.length;
+            monthlyMap[ym].spendPaise += R.calcPurchaseTotalPaise(p);
+          });
+          const monthlyRows = Object.values(monthlyMap).sort((a, b) => b.month.localeCompare(a.month));
+
+          // 2. Category-wise Spending
+          const catMap = {};
+          let grandTotalPaise = 0;
+          purchases.forEach((p) => p.items.forEach((it) => {
+            const c = it.categoryName || "Uncategorized";
+            if (!catMap[c]) catMap[c] = { category: c, items: 0, spendPaise: 0 };
+            catMap[c].items += 1;
+            catMap[c].spendPaise += it.actualPaidPaise;
+            grandTotalPaise += it.actualPaidPaise;
+          }));
+          const categoryRows = Object.values(catMap).sort((a, b) => b.spendPaise - a.spendPaise);
+
+          // 3. Product Purchase Frequency
+          const freqMap = {};
+          purchases.forEach((p) => p.items.forEach((it) => {
+            const k = it.productName;
+            if (!freqMap[k]) freqMap[k] = { product: k, count: 0, totalQty: 0, unit: it.unit, spendPaise: 0, lastDate: p.purchaseDate };
+            freqMap[k].count += 1;
+            freqMap[k].totalQty += it.quantity;
+            freqMap[k].spendPaise += it.actualPaidPaise;
+            if (p.purchaseDate > freqMap[k].lastDate) freqMap[k].lastDate = p.purchaseDate;
+          }));
+          const freqRows = Object.values(freqMap).sort((a, b) => b.count - a.count || b.spendPaise - a.spendPaise);
+
+          // 4. Historical Price Comparisons
+          const priceMap = {};
+          prices.forEach((r) => {
+            const k = r.productName;
+            if (!priceMap[k]) priceMap[k] = { product: k, unit: r.unit, quotes: [], estimates: [], all: [] };
+            priceMap[k].all.push(r.pricePaise);
+            if (r.source === "shopkeeper_quoted") priceMap[k].quotes.push(r);
+            else priceMap[k].estimates.push(r);
+          });
+          const priceCompRows = Object.values(priceMap).sort((a, b) => b.all.length - a.all.length);
+
+          const main = document.getElementById("mainContent");
+          main.innerHTML = `
+            ${UI.demoBanner("Demo Environment — reports are calculated strictly from recorded completed purchases and personal price logs. No fabricated analytics.", true)}
+            <section class="table-card" style="margin-bottom:16px">
+              <div class="module-toolbar">
+                <div class="toolbar-filters">
+                  <span class="filter-label">Date Range:</span>
+                  <input id="repFrom" class="filter-input filter-date" type="date" value="${st.dateFrom}" aria-label="Report from date">
+                  <input id="repTo" class="filter-input filter-date" type="date" value="${st.dateTo}" aria-label="Report to date">
+                  <button type="button" class="button sm secondary" id="repLast30Btn">Last 30 Days</button>
+                  <button type="button" class="button sm secondary" id="repAllBtn">All Recorded Data</button>
+                </div>
+                <div class="toolbar-actions">
+                  <button type="button" class="button primary" id="exportCsvBtn">⤓ Export Spending CSV</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="reports-grid">
+              <section class="table-card">
+                <div class="card-header"><h3>Monthly Actual Spending</h3><span class="card-note">Completed purchases only</span></div>
+                ${!monthlyRows.length ? `<div class="empty-state"><p>No completed purchases in selected date range.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Month</th><th class="num">Trips</th><th class="num">Items</th><th class="num">Actual Spend</th></tr></thead>
+                <tbody>${monthlyRows.map((m) => `<tr><td><strong>${m.month}</strong></td><td class="num">${m.trips}</td><td class="num">${m.items}</td><td class="num"><strong>${R.formatPaise(m.spendPaise)}</strong></td></tr>`).join("")}</tbody></table>`}
+              </section>
+
+              <section class="table-card">
+                <div class="card-header"><h3>Category-Wise Spending</h3><span class="card-note">Total: ${R.formatPaise(grandTotalPaise)}</span></div>
+                ${!categoryRows.length ? `<div class="empty-state"><p>No category spending in selected date range.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Category</th><th class="num">Items</th><th>Share</th><th class="num">Actual Spend</th></tr></thead>
+                <tbody>${categoryRows.map((c) => {
+                  const pct = grandTotalPaise > 0 ? Math.round((c.spendPaise / grandTotalPaise) * 100) : 0;
+                  return `<tr><td><strong>${R.escapeHTML(c.category)}</strong></td><td class="num">${c.items}</td><td><div class="share-bar-wrap"><div class="share-bar-track"><div class="share-bar-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td><td class="num"><strong>${R.formatPaise(c.spendPaise)}</strong></td></tr>`;
+                }).join("")}</tbody></table>`}
+              </section>
+
+              <section class="table-card">
+                <div class="card-header"><h3>Product Purchase Frequency</h3><span class="card-note">From completed trips</span></div>
+                ${!freqRows.length ? `<div class="empty-state"><p>No product purchases in selected date range.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Product</th><th class="num">Times Bought</th><th class="num">Total Qty</th><th class="num">Total Spend</th><th>Last Bought</th></tr></thead>
+                <tbody>${freqRows.map((f) => `<tr><td><strong>${R.escapeHTML(f.product)}</strong></td><td class="num">${f.count}</td><td class="num">${f.totalQty} ${R.escapeHTML(f.unit)}</td><td class="num"><strong>${R.formatPaise(f.spendPaise)}</strong></td><td>${R.formatDate(f.lastDate)}</td></tr>`).join("")}</tbody></table>`}
+              </section>
+
+              <section class="table-card">
+                <div class="card-header"><h3>Historical Price Comparisons</h3><span class="card-note">Personal quotes vs estimates</span></div>
+                ${!priceCompRows.length ? `<div class="empty-state"><p>No price records in selected date range.</p></div>` : `
+                <table class="data-table"><thead><tr><th>Product</th><th class="num">Latest Quote</th><th class="num">Latest Estimate</th><th class="num">Min–Max Range</th><th class="num">Records</th></tr></thead>
+                <tbody>${priceCompRows.map((pr) => {
+                  const lq = pr.quotes[0]?.pricePaise;
+                  const le = pr.estimates[0]?.pricePaise;
+                  return `<tr><td><strong>${R.escapeHTML(pr.product)}</strong></td><td class="num">${lq !== undefined ? R.formatPaise(lq) : "—"}</td><td class="num">${le !== undefined ? R.formatPaise(le) : "—"}</td><td class="num">${R.formatPaise(Math.min(...pr.all))} – ${R.formatPaise(Math.max(...pr.all))}</td><td class="num">${pr.all.length}</td></tr>`;
+                }).join("")}</tbody></table>`}
+              </section>
+            </div>
+          `;
+
+          document.getElementById("repFrom").addEventListener("change", (e) => { st.dateFrom = e.target.value; this.render(); });
+          document.getElementById("repTo").addEventListener("change", (e) => { st.dateTo = e.target.value; this.render(); });
+          document.getElementById("repLast30Btn").addEventListener("click", () => { st.dateFrom = "2026-11-24"; st.dateTo = "2026-12-23"; this.render(); });
+          document.getElementById("repAllBtn").addEventListener("click", () => { st.dateFrom = ""; st.dateTo = ""; this.render(); });
+          document.getElementById("exportCsvBtn").addEventListener("click", () => {
+            const headers = ["Report Type", "Label", "Count / Trips", "Actual Spend (INR)", "Environment"];
+            const rows = [
+              ...monthlyRows.map((m) => ["Monthly Spending", m.month, m.trips, R.paiseToRupeesString(m.spendPaise), "Demo"]),
+              ...categoryRows.map((c) => ["Category Spending", c.category, c.items, R.paiseToRupeesString(c.spendPaise), "Demo"])
+            ];
+            R.downloadCSV(`nammalist-report-${P.todayISO()}.csv`, R.buildCSV(headers, rows));
+            UI.showToast("Exported CSV report from recorded demo data.");
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 13. NAVIGATION, GLOBAL SEARCH, UI STATES & APP BOOTSTRAP
+       * ========================================================================= */
+      window.NammaListNavigation = {
+        init() {
+          const appShell = document.getElementById("appShell");
+          const toggle = document.getElementById("sidebarToggle");
+          const navItems = [...document.querySelectorAll(".nav-item")];
+
+          toggle.addEventListener("click", () => {
+            const collapsed = appShell.classList.toggle("collapsed");
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+            toggle.textContent = collapsed ? "»" : "«";
+          });
+
+          navItems.forEach((item) => {
+            item.addEventListener("click", () => this.navigate(item.dataset.section));
+          });
+        },
+
+        navigate(section) {
+          window.NammaListState.activeSection = section;
+          document.querySelectorAll(".nav-item").forEach((nav) => {
+            const active = nav.dataset.section === section;
+            nav.classList.toggle("active", active);
+            if (active) nav.setAttribute("aria-current", "page");
+            else nav.removeAttribute("aria-current");
+          });
+          document.getElementById("topbarTitle").textContent = section === "Dashboard" ? "NammaList Dashboard" : section;
+
+          if (section === "Dashboard") window.NammaListDashboard.render();
+          else if (section === "Shopping Lists") window.NammaListShoppingLists.render();
+          else if (section === "Product Catalogue") window.NammaListCatalogue.render();
+          else if (section === "Categories") window.NammaListCategories.render();
+          else if (section === "Price History") window.NammaListPriceHistory.render();
+          else if (section === "Purchase History") window.NammaListPurchaseHistory.render();
+          else if (section === "Reports") window.NammaListReports.render();
+          else if (section === "Settings") {
+            document.getElementById("mainContent").innerHTML = `
+              ${window.NammaListUI.demoBanner("Application Settings & Backend Integration Status")}
+              <section class="table-card" style="padding:20px">
+                <h3 style="margin-top:0">Environment & Data Provider</h3>
+                <p style="color:var(--muted)">Running in local interactive demo mode (<code>NammaListDemoProvider</code>). All six modules are wired to an isolated data-access layer ready for FastAPI <code>/api/v1/</code> integration.</p>
+                <p style="color:var(--muted);margin-bottom:0">Customer: <strong>Nagesh</strong> (<code>cust_nagesh</code>)</p>
+              </section>`;
+          }
+        }
+      };
+
+      window.NammaListSearch = {
+        init() {
+          const input = document.getElementById("globalSearch");
+          const wrap = input.closest(".search-wrap");
+          const panel = document.createElement("div");
+          panel.id = "searchResultsPanel";
+          panel.className = "search-results-panel";
+          panel.hidden = true;
+          wrap.appendChild(panel);
+
+          input.addEventListener("input", () => this.updatePanel(input.value));
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") { input.value = ""; panel.hidden = true; }
+          });
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".search-wrap")) panel.hidden = true;
+          });
+        },
+
+        updatePanel(query) {
+          const panel = document.getElementById("searchResultsPanel");
+          const R = window.NammaListRules;
+          const P = window.NammaListDemoProvider;
+          const q = query.trim().toLowerCase();
+          if (!q) { panel.hidden = true; return; }
+
+          const lists = P.listShoppingLists().filter((l) => l.name.toLowerCase().includes(q));
+          const prods = P.listProducts().filter((p) => p.name.toLowerCase().includes(q));
+          const prices = P.listPriceRecords().filter((r) => r.productName.toLowerCase().includes(q) || (r.shopName || "").toLowerCase().includes(q));
+
+          if (!lists.length && !prods.length && !prices.length) {
+            panel.innerHTML = `<div class="search-no-results"><div class="search-empty-icon">⌕</div><strong>No results for "${R.escapeHTML(query)}"</strong><span>Check spelling or add it to your catalogue.</span><button type="button" id="searchAddProdBtn">Add product to catalogue</button></div>`;
+            panel.hidden = false;
+            document.getElementById("searchAddProdBtn").addEventListener("click", () => {
+              panel.hidden = true;
+              window.NammaListCatalogue.openProductDialog(null, () => window.NammaListNavigation.navigate("Product Catalogue"));
+            });
+            return;
+          }
+
+          panel.innerHTML = `
+            <strong class="search-panel-title">Global Results</strong>
+            ${lists.slice(0, 3).map((l) => `<button type="button" class="search-result" data-go-list="${l.id}"><span>☷</span><span><strong>${R.escapeHTML(l.name)}</strong><small>Shopping List · ${l.status}</small></span></button>`).join("")}
+            ${prods.slice(0, 3).map((p) => `<button type="button" class="search-result" data-go-prod="${p.id}"><span>◇</span><span><strong>${R.escapeHTML(p.name)}</strong><small>Catalogue · ${p.defaultUnit}</small></span></button>`).join("")}
+            ${prices.slice(0, 2).map((r) => `<button type="button" class="search-result" data-go-price="${r.id}"><span>◷</span><span><strong>${R.escapeHTML(r.productName)}</strong><small>Price · ${R.formatPaise(r.pricePaise)}</small></span></button>`).join("")}
+          `;
+          panel.hidden = false;
+          panel.querySelectorAll("[data-go-list]").forEach((b) => b.addEventListener("click", () => {
+            panel.hidden = true;
+            window.NammaListState.lists.detailId = b.dataset.goList;
+            window.NammaListNavigation.navigate("Shopping Lists");
+          }));
+          panel.querySelectorAll("[data-go-prod]").forEach((b) => b.addEventListener("click", () => {
+            panel.hidden = true;
+            window.NammaListState.catalogue.detailId = b.dataset.goProd;
+            window.NammaListNavigation.navigate("Product Catalogue");
+          }));
+          panel.querySelectorAll("[data-go-price]").forEach((b) => b.addEventListener("click", () => {
+            panel.hidden = true;
+            window.NammaListNavigation.navigate("Price History");
+          }));
+        }
+      };
+
+      window.NammaListUIStates = {
+        init() {
+          const notifBtn = document.getElementById("notificationButton");
+          const notifPanel = document.getElementById("notificationPanel");
+          const profBtn = document.getElementById("profileButton");
+          const profPanel = document.getElementById("profilePanel");
+
+          notifBtn.addEventListener("click", () => {
+            const open = notifPanel.hidden;
+            notifPanel.hidden = !open;
+            notifBtn.setAttribute("aria-expanded", String(open));
+          });
+          profBtn.addEventListener("click", () => {
+            const open = profPanel.hidden;
+            profPanel.hidden = !open;
+            profBtn.setAttribute("aria-expanded", String(open));
+          });
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".notification-button") && !e.target.closest(".notification-panel")) { notifPanel.hidden = true; notifBtn.setAttribute("aria-expanded", "false"); }
+            if (!e.target.closest(".profile-button") && !e.target.closest(".profile-panel")) { profPanel.hidden = true; profBtn.setAttribute("aria-expanded", "false"); }
+          });
+        },
+
+        bindDemoMenu() {
+          const demoBtn = document.getElementById("demoMenuButton");
+          const demoMenu = document.getElementById("demoMenu");
+          if (!demoBtn || !demoMenu) return;
+          demoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = demoMenu.hidden;
+            demoMenu.hidden = !open;
+            demoBtn.setAttribute("aria-expanded", String(open));
+          });
+          demoMenu.querySelectorAll("[data-demo]").forEach((b) => {
+            b.addEventListener("click", () => {
+              demoMenu.hidden = true;
+              demoBtn.setAttribute("aria-expanded", "false");
+              window.NammaListApp.setDemoState(b.dataset.demo);
+            });
+          });
+        }
+      };
+
+      window.NammaListApp = {
+        init() {
+          window.NammaListNavigation.init();
+          window.NammaListSearch.init();
+          window.NammaListUIStates.init();
+          this.bindDialogs();
+          window.NammaListNavigation.navigate("Dashboard");
+        },
+
+        getGreetingPeriod(date) {
+          const h = date.getHours();
+          if (h < 12) return "morning";
+          if (h < 17) return "afternoon";
+          return "evening";
+        },
+
+        setDemoState(state) {
+          const shell = document.getElementById("appShell");
+          document.querySelector(".connection-lost")?.remove();
+          if (state === "collapsed") { shell.classList.add("collapsed"); window.NammaListDashboard.render(); return; }
+          shell.classList.remove("collapsed");
+          if (state === "dashboard") { window.NammaListDashboard.render(); return; }
+          if (state === "loading") {
+            document.getElementById("summaryGrid").innerHTML = Array.from({ length: 4 }, () => `<article class="summary-card"><div class="summary-icon">●</div><div class="summary-copy"><div class="skeleton" style="width:90px"></div><strong>&nbsp;</strong></div></article>`).join("");
+            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><table class="data-table loading-table"><tbody>${Array.from({ length: 5 }, () => "<tr>" + "<td><div class='skeleton'></div></td>".repeat(5) + "</tr>").join("")}</tbody></table></article>${window.NammaListDashboard.quickActionsMarkup()}`;
+            return;
+          }
+          if (state === "error") {
+            document.querySelector(".header-actions").insertAdjacentHTML("beforebegin", `<span class="connection-lost">Connection lost (Demo)</span>`);
+            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><div class="error-state"><div class="error-state-inner"><div class="error-icon">!</div><h4>Simulated backend error</h4><p>Demo error state. Retry returns to the sample dashboard.</p><button class="button primary" type="button" id="retryDemoBtn">↻ Retry</button></div></div></article>${window.NammaListDashboard.quickActionsMarkup()}`;
+            document.getElementById("retryDemoBtn").addEventListener("click", () => this.setDemoState("dashboard"));
+            return;
+          }
+          if (state === "empty") {
+            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>No shopping lists yet</h4><p>Create a list to plan your next trip.</p></div></div></article>${window.NammaListDashboard.quickActionsMarkup()}`;
+            return;
+          }
+          if (state === "search") {
+            const inp = document.getElementById("globalSearch");
+            inp.value = "ragi flour";
+            window.NammaListSearch.updatePanel("ragi flour");
+          }
+        },
+
+        bindDialogs() {
+          document.getElementById("actionCancel").addEventListener("click", () => window.NammaListUI.closeDialog());
+          document.getElementById("actionForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (typeof window.NammaListUI.dialogAction === "function") window.NammaListUI.dialogAction();
+          });
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", () => window.NammaListApp.init());
+    </script>
+  
+
+</body></html>

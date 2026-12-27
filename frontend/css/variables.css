@@ -1,0 +1,22 @@
+:root {
+  --green-900: #164f40;
+  --green-700: #176b55;
+  --green-600: #28775f;
+  --green-100: #e7f1ec;
+  --green-50: #f0f7f3;
+  --ink: #26332e;
+  --muted: #61716a;
+  --border: #dfe8e3;
+  --border-soft: #e9efec;
+  --surface: #ffffff;
+  --background: #f4f8f6;
+  --header-gradient: linear-gradient(to left, #ddefe7 0%, #f0f7f3 52%, #ffffff 100%);
+  --danger: #bd2a31;
+  --danger-soft: #fff1f1;
+  --amber: #b87916;
+  --amber-soft: #fff7dc;
+  --shadow: 0 4px 14px rgba(22, 79, 64, 0.07);
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 72px;
+  --header-height: 72px;
+}

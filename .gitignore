@@ -1,0 +1,37 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# AutoClaw local state
+.autoclaw/
+
+# Local AI agent configuration
+.ai-guardrail/
+.claude/
+.clinerules/
+.cursor/
+.qodo/
+.kilocodemodes
+.mcp.json
+.mcp.json.backup
+
+# Editor-local MCP configuration
+.vscode/mcp.json
+.vscode/mcp.json.backup
+
+# OS files
+.DS_Store
+Thumbs.db

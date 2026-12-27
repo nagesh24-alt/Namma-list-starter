@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NammaList customer shopping passbook dashboard">
+    <title>NammaList Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✓</div>
+          <div class="brand-copy">
+            <strong>NammaList</strong>
+            <span>Shopping passbook</span>
+          </div>
+          <button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">«</button>
+        </div>
+
+        <nav class="nav-list" id="navList">
+          <button class="nav-item active" type="button" data-section="Dashboard" aria-label="Dashboard" aria-current="page" data-tooltip="Dashboard">
+            <span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Shopping Lists" aria-label="Shopping Lists" title="Shopping Lists" data-tooltip="Shopping Lists">
+            <span class="nav-icon" aria-hidden="true">☷</span><span class="nav-label">Shopping Lists</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Product Catalogue" aria-label="Product Catalogue" title="Product Catalogue" data-tooltip="Product Catalogue">
+            <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Product Catalogue</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Categories" aria-label="Categories" title="Categories" data-tooltip="Categories">
+            <span class="nav-icon" aria-hidden="true">⌑</span><span class="nav-label">Categories</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Price History" aria-label="Price History" title="Price History" data-tooltip="Price History">
+            <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Price History</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Purchase History" aria-label="Purchase History" title="Purchase History" data-tooltip="Purchase History">
+            <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Purchase History</span>
+          </button>
+          <button class="nav-item" type="button" data-section="Reports" aria-label="Reports" title="Reports" data-tooltip="Reports">
+            <span class="nav-icon" aria-hidden="true">▥</span><span class="nav-label">Reports</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" type="button" data-section="Settings" aria-label="Settings" title="Settings" data-tooltip="Settings">
+            <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <h1>NammaList Dashboard</h1>
+          <div class="header-actions">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="globalSearch" type="search" autocomplete="off" placeholder="Search lists, products or prices" aria-label="Search shopping lists, products or prices">
+            </div>
+            <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications unavailable in demo" aria-controls="notificationPanel" aria-expanded="false">
+              ♧
+            </button>
+            <div class="notification-panel" id="notificationPanel" role="status" hidden>
+              <strong>Notifications</strong>
+              <span>Notifications are unavailable in this demo. A notification service is not connected.</span>
+            </div>
+            <button class="profile-button" type="button" id="profileButton" aria-label="Open profile menu" aria-controls="profilePanel" aria-expanded="false">
+              <span class="avatar">NK</span>
+              <span class="profile-copy"><strong>Nagesh</strong><small>My account</small></span>
+              <span aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-panel" id="profilePanel" role="menu" hidden>
+              <button type="button" role="menuitem" id="profileInfo" disabled>Profile details unavailable</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content" id="mainContent">
+          <section class="welcome-row">
+            <div>
+              <h2 id="dashboardGreeting">Good morning</h2>
+              <p id="welcomeSubtitle">Manage your shopping lists and everyday expenses.</p>
+            </div>
+            <div class="welcome-actions">
+              <div class="demo-menu-wrap">
+                <button class="button demo-button" id="demoMenuButton" type="button" aria-haspopup="true" aria-controls="demoMenu" aria-expanded="false">Demo states ▾</button>
+                <div class="demo-menu" id="demoMenu" role="menu" hidden>
+                  <button type="button" role="menuitem" data-demo="dashboard">Main dashboard</button>
+                  <button type="button" role="menuitem" data-demo="collapsed">Collapsed sidebar</button>
+                  <button type="button" role="menuitem" data-demo="empty">Empty dashboard</button>
+                  <button type="button" role="menuitem" data-demo="loading">Loading dashboard</button>
+                  <button type="button" role="menuitem" data-demo="error">Backend error</button>
+                  <button type="button" role="menuitem" data-demo="search">Search no results</button>
+                </div>
+              </div>
+              <button class="button primary" id="createListButton" type="button"><span aria-hidden="true">＋</span> Create Shopping List</button>
+            </div>
+          </section>
+
+          <section class="summary-grid" id="summaryGrid" aria-label="Dashboard summary"></section>
+          <section class="dashboard-grid" id="dashboardGrid"></section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="modal" id="actionDialog" aria-labelledby="actionDialogTitle">
+      <form method="dialog" id="actionForm">
+        <div class="modal-icon" id="actionDialogIcon" aria-hidden="true"></div>
+        <div class="modal-copy">
+          <h2 id="actionDialogTitle">Create shopping list</h2>
+          <p id="actionDialogDescription">Add a local sample list for this milestone.</p>
+          <div id="actionDialogFields"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel" type="button" id="actionCancel">Cancel</button>
+          <button class="button danger" value="confirm" type="submit" id="actionConfirm">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="js/sample-data.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/ui-states.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
