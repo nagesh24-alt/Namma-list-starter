@@ -7,7 +7,6 @@ window.NammaListCatalogue = {
           const st = window.NammaListState.catalogue;
           if (st.detailId) { await this.renderDetail(st.detailId); return; }
 
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           let products;
@@ -107,7 +106,6 @@ window.NammaListCatalogue = {
         },
 
         async renderDetail(productId) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           let prod;
           try {
@@ -165,13 +163,12 @@ window.NammaListCatalogue = {
         },
 
         openProductDialog(editId = null, onDone = null) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
           const existing = editId ? this._products.find((p) => p.id === editId) : null;
           const activeCats = this._categories.filter((c) => c.status === "Active" || c.id === existing?.categoryId);
-          const units = P.getUnits();
+          const units = R.getUnits();
 
           UI.openDialog({
             title: existing ? "Edit Product" : "Add Product",
@@ -208,7 +205,6 @@ window.NammaListCatalogue = {
         },
 
         toggleArchive(id) {
-          const P = window.NammaListDataProvider;
           const UI = window.NammaListUI;
           const prod = this._products.find((p) => p.id === id);
           if (!prod) return;

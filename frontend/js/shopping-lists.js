@@ -143,7 +143,6 @@ window.NammaListShoppingLists = {
         },
 
         async renderDetail(listId) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           let list;
@@ -156,7 +155,7 @@ window.NammaListShoppingLists = {
             return;
           }
 
-          const units = P.getUnits();
+          const units = R.getUnits();
           const estTotal = R.calcEstimatedTotalPaise(list);
           const actTotal = R.calcActualTotalPaise(list);
           const purchasedItems = list.items.filter((i) => i.purchased);
@@ -411,10 +410,10 @@ window.NammaListShoppingLists = {
               confirmText: "Save Purchase Record",
               fields: `
                 <div class="form-field"><label for="purShop">Shop Name (optional)</label><input id="purShop" type="text" placeholder="e.g. Sri Lakshmi Stores"></div>
-                <div class="form-field"><label for="purDate">Purchase Date</label><input id="purDate" type="date" value="${P.todayISO()}" required></div>`,
+                <div class="form-field"><label for="purDate">Purchase Date</label><input id="purDate" type="date" value="${R.todayISO()}" required></div>`,
               onConfirm: async () => {
                 const shopName = document.getElementById("purShop").value.trim();
-                const purchaseDate = document.getElementById("purDate").value || P.todayISO();
+                const purchaseDate = document.getElementById("purDate").value || R.todayISO();
                 try {
                   await window.NammaListAPI.recordPurchase({ sourceListId: list.id, shopName, purchaseDate });
                 } catch (err) {

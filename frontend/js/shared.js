@@ -1,4 +1,11 @@
 window.NammaListRules = {
+        getUnits() { return ["kg", "g", "L", "ml", "pcs", "pack", "dozen", "box"]; },
+
+        todayISO() {
+          const now = new Date();
+          return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+        },
+
         ALLOWED_PRICE_SOURCES: [
           { value: "shopkeeper_quoted", label: "Shopkeeper Quoted" },
           { value: "customer_estimate", label: "Customer Estimate" }

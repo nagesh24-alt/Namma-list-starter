@@ -130,7 +130,6 @@ window.NammaListCategories = {
         },
 
         openDeleteDialog(id) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;

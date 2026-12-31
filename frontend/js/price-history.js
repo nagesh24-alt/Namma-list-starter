@@ -3,7 +3,6 @@ window.NammaListPriceHistory = {
         _products: [],
         async render() {
           const st = window.NammaListState.prices;
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           let records;
@@ -125,13 +124,12 @@ window.NammaListPriceHistory = {
         },
 
         openPriceDialog(editId = null, onDone = null) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
           const existing = editId ? this._prices.find((r) => r.id === editId) : null;
           const products = this._products.filter((p) => p.status === "Active" || p.id === existing?.productId);
-          const units = P.getUnits();
+          const units = R.getUnits();
 
           UI.openDialog({
             title: existing ? "Edit Price Record" : "Add Price Record",
@@ -150,7 +148,7 @@ window.NammaListPriceHistory = {
               </div>
               <div class="form-row-2">
                 <div class="form-field"><label for="prShop">Shop Name (optional)</label><input id="prShop" type="text" value="${R.escapeHTML(existing?.shopName || "")}" placeholder="Optional"></div>
-                <div class="form-field"><label for="prDate">Recorded Date *</label><input id="prDate" type="date" value="${existing?.recordedDate || P.todayISO()}" required></div>
+                <div class="form-field"><label for="prDate">Recorded Date *</label><input id="prDate" type="date" value="${existing?.recordedDate || R.todayISO()}" required></div>
               </div>`,
             onConfirm: async () => {
               V.clearErrors(document.getElementById("actionDialogFields"));
@@ -169,7 +167,7 @@ window.NammaListPriceHistory = {
                 pricePaise,
                 source,
                 shopName: document.getElementById("prShop").value,
-                recordedDate: document.getElementById("prDate").value || P.todayISO()
+                recordedDate: document.getElementById("prDate").value || R.todayISO()
               };
               try {
                 if (existing) { await window.NammaListAPI.updatePriceRecord(existing.id, payload); UI.showToast("Price record updated."); }
@@ -182,7 +180,6 @@ window.NammaListPriceHistory = {
         },
 
         openDeleteDialog(id) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const rec = this._prices.find((r) => r.id === id);
