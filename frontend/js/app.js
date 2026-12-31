@@ -1,10 +1,123 @@
 window.NammaListApp = {
-        init() {
+        async init() {
+          const shell = document.getElementById("appShell");
+          const gate = document.getElementById("authGate");
+          shell.hidden = true;
+          shell.style.display = "none";
+          window.NammaListAuth.onAuthenticated = (user) => this.enterApp(user);
+          this.bindLanguageDropdown();
+          document.getElementById("logoutButton").addEventListener("click", async () => {
+            try {
+              await window.NammaListAPI.logout();
+              shell.hidden = true;
+              shell.style.display = "none";
+              gate.hidden = false;
+              window.NammaListAuth.render("login");
+            } catch (err) {
+              window.NammaListUI.showToast(err.message);
+            }
+          });
+          try {
+            const user = await window.NammaListAPI.getMe();
+            if (user) {
+              this.enterApp(user);
+              return;
+            }
+          } catch (err) {
+            window.NammaListUI.showToast(err.message);
+          }
+          shell.hidden = true;
+          gate.hidden = false;
+          window.NammaListAuth.render("register");
+        },
+
+        enterApp(user) {
+          this.currentUser = user;
+          window.NammaListI18n.setLang(user.preferred_language || window.NammaListI18n.getLang());
+          this.syncLanguageUI(window.NammaListI18n.getLang());
+          document.getElementById("authGate").hidden = true;
+          document.getElementById("appShell").hidden = false;
+          document.getElementById("appShell").style.removeProperty("display");
+          const name = user.username;
+          document.querySelector(".profile-copy strong").textContent = name;
+          document.querySelector(".avatar").textContent = name.slice(0, 2).toUpperCase();
+          document.getElementById("profileInfo").textContent = `Username: ${name} (Age ${user.age})`;
           window.NammaListNavigation.init();
+          if (!this.topbarBound) {
+            document.querySelectorAll(".nav-item[data-section]").forEach((item) => item.addEventListener("click", () => this.setTopbarTitle(item.dataset.section)));
+            this.topbarBound = true;
+          }
           window.NammaListSearch.init();
           window.NammaListUIStates.init();
           this.bindDialogs();
           window.NammaListNavigation.navigate("Dashboard");
+          this.setTopbarTitle("Dashboard");
+        },
+
+        syncLanguageUI(lang) {
+          const labels = window.NammaListI18n.LABELS || {};
+          document.getElementById("langCurrentLabel").textContent = labels[lang] || "English";
+          document.querySelectorAll(".lang-option").forEach((option) => {
+            const selected = option.dataset.lang === lang;
+            option.classList.toggle("is-active", selected);
+            option.setAttribute("aria-selected", selected ? "true" : "false");
+          });
+        },
+
+        bindLanguageDropdown() {
+          const dropdown = document.getElementById("langDropdown");
+          const trigger = document.getElementById("langTrigger");
+          const menu = document.getElementById("langMenu");
+          const closeMenu = () => {
+            menu.hidden = true;
+            dropdown.classList.remove("is-open");
+            trigger.setAttribute("aria-expanded", "false");
+          };
+          trigger.addEventListener("click", () => {
+            const opening = menu.hidden;
+            menu.hidden = !opening;
+            dropdown.classList.toggle("is-open", opening);
+            trigger.setAttribute("aria-expanded", opening ? "true" : "false");
+          });
+          document.addEventListener("click", (event) => {
+            if (!dropdown.contains(event.target)) closeMenu();
+          });
+          document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeMenu();
+          });
+          menu.querySelectorAll(".lang-option").forEach((option) => {
+            option.addEventListener("click", () => {
+              const lang = option.dataset.lang;
+              this.syncLanguageUI(lang);
+              closeMenu();
+              const currentPage = window.NammaListState.activeSection || window.NammaListState.currentPage || "Dashboard";
+              window.NammaListI18n.setLang(lang, () => {
+                window.NammaListI18n.applyStatic();
+                window.NammaListNavigation.navigate(currentPage);
+                this.setTopbarTitle(currentPage);
+              });
+              fetch("/api/v1/auth/me/language", {
+                method: "PATCH",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ preferred_language: lang })
+              }).catch((err) => window.NammaListUI.showToast(err.message));
+            });
+          });
+        },
+
+        setTopbarTitle(page) {
+          const keys = {
+            Dashboard: "topbar.dashboard_title",
+            "Shopping Lists": "nav.lists",
+            "Product Catalogue": "nav.catalogue",
+            Categories: "nav.categories",
+            "Price History": "nav.prices",
+            "Purchase History": "nav.purchases",
+            Reports: "nav.reports",
+            Settings: "nav.settings"
+          };
+          document.getElementById("topbarTitle").textContent = window.NammaListI18n.t(keys[page] || "app.name");
         },
 
         getGreetingPeriod(date) {
@@ -12,34 +125,6 @@ window.NammaListApp = {
           if (h < 12) return "morning";
           if (h < 17) return "afternoon";
           return "evening";
-        },
-
-        setDemoState(state) {
-          const shell = document.getElementById("appShell");
-          document.querySelector(".connection-lost")?.remove();
-          if (state === "collapsed") { shell.classList.add("collapsed"); window.NammaListDashboard.render(); return; }
-          shell.classList.remove("collapsed");
-          if (state === "dashboard") { window.NammaListDashboard.render(); return; }
-          if (state === "loading") {
-            document.getElementById("summaryGrid").innerHTML = Array.from({ length: 4 }, () => `<article class="summary-card"><div class="summary-icon">●</div><div class="summary-copy"><div class="skeleton" style="width:90px"></div><strong>&nbsp;</strong></div></article>`).join("");
-            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><table class="data-table loading-table"><tbody>${Array.from({ length: 5 }, () => "<tr>" + "<td><div class='skeleton'></div></td>".repeat(5) + "</tr>").join("")}</tbody></table></article>${window.NammaListDashboard.quickActionsMarkup()}`;
-            return;
-          }
-          if (state === "error") {
-            document.querySelector(".header-actions").insertAdjacentHTML("beforebegin", `<span class="connection-lost">Connection lost (Demo)</span>`);
-            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><div class="error-state"><div class="error-state-inner"><div class="error-icon">!</div><h4>Simulated backend error</h4><p>Demo error state. Retry returns to the sample dashboard.</p><button class="button primary" type="button" id="retryDemoBtn">↻ Retry</button></div></div></article>${window.NammaListDashboard.quickActionsMarkup()}`;
-            document.getElementById("retryDemoBtn").addEventListener("click", () => this.setDemoState("dashboard"));
-            return;
-          }
-          if (state === "empty") {
-            document.getElementById("dashboardGrid").innerHTML = `<article class="table-card"><div class="card-header"><h3>Recent Shopping Lists</h3></div><div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>No shopping lists yet</h4><p>Create a list to plan your next trip.</p></div></div></article>${window.NammaListDashboard.quickActionsMarkup()}`;
-            return;
-          }
-          if (state === "search") {
-            const inp = document.getElementById("globalSearch");
-            inp.value = "ragi flour";
-            window.NammaListSearch.updatePanel("ragi flour");
-          }
         },
 
         bindDialogs() {

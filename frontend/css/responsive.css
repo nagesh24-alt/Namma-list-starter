@@ -34,11 +34,72 @@
   .search-wrap { width: 112px; flex: 0 1 112px; }
   .notification-button { display: none; }
   .profile-button { padding: 0; }
-  .workspace { min-width: 0; }
-  .main-content { width: 100%; min-width: 0; padding: 12px 10px 28px; overflow-x: hidden; }
+  .app-shell { min-height: 100vh; }
+  .sidebar {
+    inset: auto 0 0;
+    width: 100%;
+    height: 66px;
+    flex-direction: row;
+    border-top: 1px solid var(--border);
+    border-right: 0;
+    box-shadow: 0 -4px 18px rgba(20, 47, 38, .08);
+  }
+  .sidebar > .brand { display: none; }
+  .nav-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    gap: 0;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+  .sidebar-footer {
+    flex: 0 0 48px;
+    margin: 0;
+    padding: 4px 2px;
+  }
+  .sidebar .nav-item {
+    display: flex;
+    flex: 1 0 45px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: auto;
+    height: 56px;
+    min-width: 45px;
+    padding: 3px 1px;
+    border-radius: 7px;
+    font-size: 9px;
+    line-height: 1.05;
+    text-align: center;
+  }
+  .sidebar .nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+  .sidebar .nav-item.active::before {
+    inset: 0 7px auto;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+  .workspace { min-width: 0; margin-left: 0; padding-bottom: 66px; }
+  .app-shell.collapsed .sidebar { width: 100%; }
+  .app-shell.collapsed .workspace { margin-left: 0; }
+  .app-shell.collapsed .nav-list { padding: 4px 2px; }
+  .app-shell.collapsed .sidebar .nav-item { justify-content: center; padding: 3px 1px; }
+  .app-shell.collapsed .sidebar .nav-label { display: block; }
+  .main-content { width: 100%; min-width: 0; padding: 12px 10px 24px; overflow-x: hidden; }
   .welcome-row { flex-direction: column; align-items: stretch; }
   .welcome-actions { width: 100%; }
-  .welcome-actions .primary { flex: 1; }
+  .welcome-actions .primary { flex: 1; min-height: 48px; }
   .summary-grid { grid-template-columns: 1fr; }
   .table-card, .quick-actions-card { max-width: 100%; }
 }

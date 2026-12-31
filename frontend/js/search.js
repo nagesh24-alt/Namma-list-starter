@@ -1,4 +1,5 @@
 window.NammaListSearch = {
+        requestId: 0,
         init() {
           const input = document.getElementById("globalSearch");
           const wrap = input.closest(".search-wrap");
@@ -17,16 +18,33 @@ window.NammaListSearch = {
           });
         },
 
-        updatePanel(query) {
+        async updatePanel(query) {
           const panel = document.getElementById("searchResultsPanel");
           const R = window.NammaListRules;
-          const P = window.NammaListDataProvider;
           const q = query.trim().toLowerCase();
+          const requestId = ++this.requestId;
           if (!q) { panel.hidden = true; return; }
+          panel.innerHTML = `<div class="search-no-results"><strong>Searching…</strong></div>`;
+          panel.hidden = false;
 
-          const lists = P.listShoppingLists().filter((l) => l.name.toLowerCase().includes(q));
-          const prods = P.listProducts().filter((p) => p.name.toLowerCase().includes(q));
-          const prices = P.listPriceRecords().filter((r) => r.productName.toLowerCase().includes(q) || (r.shopName || "").toLowerCase().includes(q));
+          let lists;
+          let prods;
+          let prices;
+          try {
+            [lists, prods, prices] = await Promise.all([
+              window.NammaListAPI.listShoppingLists(),
+              window.NammaListAPI.listProducts(),
+              window.NammaListAPI.listPriceRecords()
+            ]);
+          } catch (error) {
+            if (requestId !== this.requestId) return;
+            panel.innerHTML = `<div class="search-no-results"><strong>Search is unavailable</strong><span>${R.escapeHTML(error.message)}</span></div>`;
+            return;
+          }
+          if (requestId !== this.requestId || !document.getElementById("globalSearch").value.trim()) return;
+          lists = lists.filter((l) => l.name.toLowerCase().includes(q));
+          prods = prods.filter((p) => p.name.toLowerCase().includes(q));
+          prices = prices.filter((r) => r.productName.toLowerCase().includes(q) || (r.shopName || "").toLowerCase().includes(q));
 
           if (!lists.length && !prods.length && !prices.length) {
             panel.innerHTML = `<div class="search-no-results"><div class="search-empty-icon">⌕</div><strong>No results for "${R.escapeHTML(query)}"</strong><span>Check spelling or add it to your catalogue.</span><button type="button" id="searchAddProdBtn">Add product to catalogue</button></div>`;

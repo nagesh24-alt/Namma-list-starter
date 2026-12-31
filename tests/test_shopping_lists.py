@@ -14,6 +14,12 @@ from app.routes.shopping_lists import router
 
 def _matches(document: dict, query: dict) -> bool:
     for key, expected in query.items():
+        if key.startswith("items.") and "." not in key[len("items."):] :
+            nested_key = key[len("items."):]
+            items = document.get("items", [])
+            if not any(isinstance(item, dict) and item.get(nested_key) == expected for item in items):
+                return False
+            continue
         actual = document.get(key)
         if isinstance(expected, dict) and "$in" in expected:
             if actual not in expected["$in"]:
@@ -74,7 +80,40 @@ class _Collection:
     async def find_one_and_update(self, query: dict, update: dict, return_document=None):
         for document in self.documents:
             if _matches(document, query):
-                document.update(deepcopy(update["$set"]))
+                if "$push" in update:
+                    items = document.setdefault("items", [])
+                    items.append(deepcopy(update["$push"]["items"]))
+                if "$pull" in update:
+                    pull_item = update["$pull"]["items"]
+                    document["items"] = [
+                        item for item in document.get("items", [])
+                        if item.get("id") != pull_item["id"]
+                    ]
+                if "$set" in update:
+                    for key, value in update["$set"].items():
+                        if "." in key:
+                            prefix, nested_key = key.rsplit(".", 1)
+                            if prefix == "items.$":
+                                item_id = next(
+                                    (
+                                        item.get("id")
+                                        for item in document.get("items", [])
+                                        if item.get("id") == next(
+                                            (
+                                                query_item_id
+                                                for query_key, query_item_id in query.items()
+                                                if query_key == "items.id"
+                                            ),
+                                            None,
+                                        )
+                                    ),
+                                    None,
+                                )
+                                for item in document.get("items", []):
+                                    if item.get("id") == item_id:
+                                        item[nested_key] = deepcopy(value)
+                            continue
+                        document[key] = deepcopy(value)
                 return deepcopy(document)
         return None
 
@@ -197,3 +236,120 @@ def test_customer_identity_uses_development_fallback_and_rejects_other_environme
         asyncio.run(resolve_customer_id())
     assert error.value.status_code == 503
     assert error.value.detail["code"] == "customer_identity_unavailable"
+
+
+def test_shopping_list_item_add_update_and_delete():
+    api = _api()
+    created = _request(
+        api,
+        "POST",
+        "/api/v1/shopping-lists",
+        json={"name": "Weekly groceries"},
+    )
+    list_id = created.json()["data"]["id"]
+
+    added = _request(
+        api,
+        "POST",
+        f"/api/v1/shopping-lists/{list_id}/items",
+        json={
+            "product_name": "Rice",
+            "quantity": 2,
+            "unit": "kg",
+            "estimated_unit_price_paise": 5000,
+        },
+    )
+    assert added.status_code == 201
+    list_data = added.json()["data"]
+    assert len(list_data["items"]) == 1
+    item = list_data["items"][0]
+    item_id = item["id"]
+    assert item["estimated_unit_price_paise"] == 5000
+    assert item["purchased"] is False
+    assert item["actual_paid_paise"] == 0
+
+    updated = _request(
+        api,
+        "PATCH",
+        f"/api/v1/shopping-lists/{list_id}/items/{item_id}",
+        json={
+            "quantity": 3,
+            "estimated_unit_price_paise": 5500,
+            "purchased": True,
+            "actual_paid_paise": 16500,
+        },
+    )
+    assert updated.status_code == 200
+    updated_item = updated.json()["data"]["items"][0]
+    assert updated_item["quantity"] == 3
+    assert updated_item["estimated_unit_price_paise"] == 5500
+    assert updated_item["purchased"] is True
+    assert updated_item["actual_paid_paise"] == 16500
+
+    removed = _request(
+        api,
+        "DELETE",
+        f"/api/v1/shopping-lists/{list_id}/items/{item_id}",
+    )
+    assert removed.status_code == 200
+    assert removed.json()["data"]["items"] == []
+
+
+@pytest.mark.parametrize(
+    ("payload",),
+    [
+        ({"product_name": "Rice", "quantity": 0, "unit": "kg"},),
+        (
+            {
+                "product_name": "Rice",
+                "quantity": 1,
+                "unit": "kg",
+                "estimated_unit_price_paise": -1,
+            },
+        ),
+    ],
+)
+def test_invalid_shopping_list_item_returns_422(payload):
+    api = _api()
+    created = _request(
+        api,
+        "POST",
+        "/api/v1/shopping-lists",
+        json={"name": "Weekly groceries"},
+    )
+    list_id = created.json()["data"]["id"]
+
+    response = _request(
+        api,
+        "POST",
+        f"/api/v1/shopping-lists/{list_id}/items",
+        json=payload,
+    )
+    assert response.status_code == 422
+
+
+def test_missing_shopping_list_or_item_returns_404():
+    api = _api()
+
+    missing_list = _request(
+        api,
+        "POST",
+        "/api/v1/shopping-lists/missing/items",
+        json={"product_name": "Rice", "quantity": 1, "unit": "kg"},
+    )
+    assert missing_list.status_code == 404
+
+    created = _request(
+        api,
+        "POST",
+        "/api/v1/shopping-lists",
+        json={"name": "Weekly groceries"},
+    )
+    list_id = created.json()["data"]["id"]
+    missing_item = _request(
+        api,
+        "PATCH",
+        f"/api/v1/shopping-lists/{list_id}/items/missing",
+        json={"quantity": 2},
+    )
+    assert missing_item.status_code == 404

@@ -13,6 +13,7 @@ Paise = Annotated[int, Field(strict=True, ge=0)]
 ListStatus = Literal["draft", "active", "completed"]
 RecordStatus = Literal["active", "archived"]
 PriceSource = Literal["shopkeeper_quoted", "customer_estimate"]
+LanguageCode = Literal["en", "kn", "hi", "ta"]
 
 
 class APIModel(BaseModel):
@@ -235,3 +236,38 @@ class DataResponse(APIModel, Generic[T]):
 class PageResponse(APIModel, Generic[T]):
     data: list[T]
     pagination: Pagination
+
+
+Username = Annotated[str, Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_]+$")]
+Password = Annotated[str, Field(min_length=8, max_length=128)]
+
+
+class RegisterRequest(APIModel):
+    username: Username
+    password: Password
+    confirm_password: Password
+    age: Annotated[int, Field(strict=True, ge=15, le=120)]
+    preferred_language: LanguageCode = "en"
+
+    @model_validator(mode="after")
+    def passwords_must_match(self) -> "RegisterRequest":
+        if self.password != self.confirm_password:
+            raise ValueError("Passwords do not match")
+        return self
+
+
+class LoginRequest(APIModel):
+    username: Username
+    password: Password
+
+
+class AuthUserResponse(APIModel):
+    id: EntityId
+    username: Username
+    age: int
+    created_at: datetime
+    preferred_language: LanguageCode = "en"
+
+
+class LanguageUpdateRequest(APIModel):
+    preferred_language: LanguageCode

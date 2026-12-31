@@ -35,11 +35,11 @@ window.NammaListNavigation = {
           else if (section === "Reports") window.NammaListReports.render();
           else if (section === "Settings") {
             document.getElementById("mainContent").innerHTML = `
-              ${window.NammaListUI.demoBanner("Application Settings & Backend Integration Status")}
+              ${window.NammaListUI.demoBanner("Your signed-in account data is saved to MongoDB.")}
               <section class="table-card" style="padding:20px">
-                <h3 style="margin-top:0">Environment & Data Provider</h3>
-                <p style="color:var(--muted)">Running in local interactive demo mode (<code>NammaListDemoProvider</code>). All six modules are wired to an isolated data-access layer ready for FastAPI <code>/api/v1/</code> integration.</p>
-                <p style="color:var(--muted);margin-bottom:0">Customer data is demo-only; no signed-in account identity is configured.</p>
+                <h3 style="margin-top:0">Account & Data</h3>
+                <p style="color:var(--muted)">Your shopping lists, purchases, categories, products, and price records are linked to your signed-in account.</p>
+                <p style="color:var(--muted);margin-bottom:0">Sign out from the profile menu to end this session.</p>
               </section>`;
           }
         }

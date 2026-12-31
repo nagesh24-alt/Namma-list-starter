@@ -6,6 +6,8 @@ from app.schemas import (
     DataResponse,
     PageResponse,
     ShoppingListCreate,
+    ShoppingListItemCreate,
+    ShoppingListItemUpdate,
     ShoppingListResponse,
     ShoppingListUpdate,
 )
@@ -105,3 +107,69 @@ async def delete_shopping_list(
     if not await _repository(request).delete(customer_id, list_id):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{list_id}/items",
+    status_code=status.HTTP_201_CREATED,
+    response_model=DataResponse[ShoppingListResponse],
+)
+async def add_shopping_list_item(
+    list_id: str,
+    payload: ShoppingListItemCreate,
+    request: Request,
+    customer_id: str = Depends(require_customer_id),
+):
+    item = {
+        **payload.model_dump(),
+        "id": new_id(),
+        "actual_paid_paise": 0,
+        "purchased": False,
+    }
+    updated = await _repository(request).add_item(customer_id, list_id, item)
+    if updated is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "Shopping list not found"},
+        )
+    return {"data": updated}
+
+
+@router.patch(
+    "/{list_id}/items/{item_id}",
+    response_model=DataResponse[ShoppingListResponse],
+)
+async def update_shopping_list_item(
+    list_id: str,
+    item_id: str,
+    payload: ShoppingListItemUpdate,
+    request: Request,
+    customer_id: str = Depends(require_customer_id),
+):
+    changes = payload.model_dump(exclude_unset=True)
+    updated = await _repository(request).update_item(customer_id, list_id, item_id, changes)
+    if updated is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "Shopping list or item not found"},
+        )
+    return {"data": updated}
+
+
+@router.delete(
+    "/{list_id}/items/{item_id}",
+    response_model=DataResponse[ShoppingListResponse],
+)
+async def remove_shopping_list_item(
+    list_id: str,
+    item_id: str,
+    request: Request,
+    customer_id: str = Depends(require_customer_id),
+):
+    updated = await _repository(request).remove_item(customer_id, list_id, item_id)
+    if updated is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "Shopping list or item not found"},
+        )
+    return {"data": updated}

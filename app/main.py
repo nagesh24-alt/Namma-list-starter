@@ -10,7 +10,7 @@ from pymongo.errors import PyMongoError
 
 from app.config import settings
 from app.db import create_indexes, create_mongo_client
-from app.routes import shopping_lists
+from app.routes import auth, categories, price_records, products, purchases, shopping_lists
 
 
 @asynccontextmanager
@@ -107,4 +107,9 @@ async def health(request: Request):
 # its relative CSS/JS assets are served together under /ui/.
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.include_router(shopping_lists.router)
+app.include_router(purchases.router)
+app.include_router(categories.router)
+app.include_router(products.router)
+app.include_router(price_records.router)
+app.include_router(auth.router)
 app.mount("/ui", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

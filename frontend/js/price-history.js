@@ -1,11 +1,24 @@
 window.NammaListPriceHistory = {
-        render() {
+        _prices: [],
+        _products: [],
+        async render() {
           const st = window.NammaListState.prices;
           const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
-          const records = P.listPriceRecords();
-          const products = P.listProducts();
+          let records;
+          let products;
+          try {
+            [this._prices, this._products] = await Promise.all([window.NammaListAPI.listPriceRecords(), window.NammaListAPI.listProducts()]);
+            records = this._prices;
+            products = this._products;
+          } catch (err) {
+            UI.showToast(err.message);
+            const main = document.getElementById("mainContent");
+            main.innerHTML = `<section class="table-card"><div class="error-state"><div class="error-state-inner"><h4>Price History unavailable</h4><p>${R.escapeHTML(err.message)}</p><button class="button primary" id="retryPrices">Retry</button></div></div></section>`;
+            document.getElementById("retryPrices").addEventListener("click", () => this.render());
+            return;
+          }
 
           const q = st.search.trim().toLowerCase();
           let filtered = records.filter((r) => {
@@ -36,7 +49,7 @@ window.NammaListPriceHistory = {
           const pageInfo = UI.paginate(filtered, st);
           const main = document.getElementById("mainContent");
           main.innerHTML = `
-            ${UI.demoBanner("Personal Price Log — entries are shopkeeper_quoted or customer_estimate only, never verified market prices.", true)}
+            <div class="demo-banner" role="note"><span>Note: Price records are saved in MongoDB. Entries are personal quotes or estimates, not verified market prices.</span></div>
             <section class="table-card">
               <div class="module-toolbar">
                 <div class="toolbar-filters">
@@ -116,8 +129,8 @@ window.NammaListPriceHistory = {
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
-          const existing = editId ? P.listPriceRecords().find((r) => r.id === editId) : null;
-          const products = P.listProducts().filter((p) => p.status === "Active" || p.id === existing?.productId);
+          const existing = editId ? this._prices.find((r) => r.id === editId) : null;
+          const products = this._products.filter((p) => p.status === "Active" || p.id === existing?.productId);
           const units = P.getUnits();
 
           UI.openDialog({
@@ -139,7 +152,7 @@ window.NammaListPriceHistory = {
                 <div class="form-field"><label for="prShop">Shop Name (optional)</label><input id="prShop" type="text" value="${R.escapeHTML(existing?.shopName || "")}" placeholder="Optional"></div>
                 <div class="form-field"><label for="prDate">Recorded Date *</label><input id="prDate" type="date" value="${existing?.recordedDate || P.todayISO()}" required></div>
               </div>`,
-            onConfirm: () => {
+            onConfirm: async () => {
               V.clearErrors(document.getElementById("actionDialogFields"));
               const prodId = document.getElementById("prProd").value;
               const prod = products.find((p) => p.id === prodId);
@@ -158,8 +171,10 @@ window.NammaListPriceHistory = {
                 shopName: document.getElementById("prShop").value,
                 recordedDate: document.getElementById("prDate").value || P.todayISO()
               };
-              if (existing) { P.updatePriceRecord(existing.id, payload); UI.showToast("Price record updated."); }
-              else { P.createPriceRecord(payload); UI.showToast("Price record saved."); }
+              try {
+                if (existing) { await window.NammaListAPI.updatePriceRecord(existing.id, payload); UI.showToast("Price record updated."); }
+                else { await window.NammaListAPI.createPriceRecord(payload); UI.showToast("Price record saved."); }
+              } catch (err) { UI.showToast(err.message); return; }
               UI.closeDialog();
               if (onDone) onDone(); else this.render();
             }
@@ -170,7 +185,7 @@ window.NammaListPriceHistory = {
           const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
-          const rec = P.listPriceRecords().find((r) => r.id === id);
+          const rec = this._prices.find((r) => r.id === id);
           if (!rec) return;
           UI.openDialog({
             title: "Delete Price Record?",
@@ -178,8 +193,8 @@ window.NammaListPriceHistory = {
             icon: "♲",
             danger: true,
             confirmText: "Delete Record",
-            onConfirm: () => {
-              P.deletePriceRecord(id);
+            onConfirm: async () => {
+              try { await window.NammaListAPI.deletePriceRecord(id); } catch (err) { UI.showToast(err.message); return; }
               UI.closeDialog();
               UI.showToast("Price record deleted.");
               this.render();

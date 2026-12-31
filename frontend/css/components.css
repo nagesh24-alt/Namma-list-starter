@@ -145,3 +145,32 @@
 .loading .summary-card .summary-icon { background: #eef1f2; color: #eef1f2; }
 .skeleton { height: 10px; border-radius: 4px; background: #e5e9eb; }
 .data-table.loading-table td { height: 42px; }
+
+.lang-dropdown { position: relative; display: inline-flex; align-items: center; }
+.lang-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+  border: 1px solid #d5dbd7; border-radius: 10px; background: #ffffff; color: #173c31;
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(13, 47, 36, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.lang-trigger:hover { border-color: #176b55; background: #fafcfb; }
+.lang-trigger:focus-visible, .lang-dropdown.is-open .lang-trigger { outline: none; border-color: #176b55; box-shadow: 0 0 0 3px rgba(23, 107, 85, 0.14); }
+.lang-trigger .lang-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.lang-trigger .lang-chevron { width: 14px; height: 14px; color: #5b6e66; flex-shrink: 0; transition: transform 0.18s ease; }
+.lang-dropdown.is-open .lang-chevron { transform: rotate(180deg); }
+.lang-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; min-width: 164px; margin: 0; padding: 6px;
+  list-style: none; border: 1px solid #e2e8e5; border-radius: 12px; background: #ffffff;
+  box-shadow: 0 10px 28px rgba(13, 47, 36, 0.12), 0 2px 6px rgba(13, 47, 36, 0.05); z-index: 60;
+}
+.lang-menu[hidden] { display: none; }
+.lang-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px;
+  border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #173c31; cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.lang-option:hover { background: #f2f6f4; }
+.lang-option.is-active { background: #e6f0ec; color: #176b55; font-weight: 600; }
+.lang-option .lang-check { width: 15px; height: 15px; color: #176b55; opacity: 0; flex-shrink: 0; }
+.lang-option.is-active .lang-check { opacity: 1; }

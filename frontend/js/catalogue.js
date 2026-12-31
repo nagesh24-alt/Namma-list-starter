@@ -1,13 +1,28 @@
 window.NammaListCatalogue = {
-        render() {
+        _products: [],
+        _categories: [],
+        _prices: [],
+        _purchases: [],
+        async render() {
           const st = window.NammaListState.catalogue;
-          if (st.detailId) { this.renderDetail(st.detailId); return; }
+          if (st.detailId) { await this.renderDetail(st.detailId); return; }
 
           const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
-          const products = P.listProducts();
-          const categories = P.listCategories();
+          let products;
+          let categories;
+          try {
+            [this._products, this._categories] = await Promise.all([window.NammaListAPI.listProducts(), window.NammaListAPI.listCategories()]);
+            products = this._products;
+            categories = this._categories;
+          } catch (err) {
+            UI.showToast(err.message);
+            const main = document.getElementById("mainContent");
+            main.innerHTML = `<section class="table-card"><div class="error-state"><div class="error-state-inner"><h4>Product Catalogue unavailable</h4><p>${R.escapeHTML(err.message)}</p><button class="button primary" id="retryCatalogue">Retry</button></div></div></section>`;
+            document.getElementById("retryCatalogue").addEventListener("click", () => this.render());
+            return;
+          }
           const catMap = Object.fromEntries(categories.map((c) => [c.id, c.name]));
 
           const q = st.search.trim().toLowerCase();
@@ -29,7 +44,7 @@ window.NammaListCatalogue = {
           const pageInfo = UI.paginate(filtered, st);
           const main = document.getElementById("mainContent");
           main.innerHTML = `
-            ${UI.demoBanner("Product Catalogue — manage personal products, default units, categories, and active/archived status.")}
+            ${UI.demoBanner("Products and catalogue details are saved in MongoDB.")}
             <section class="table-card">
               <div class="module-toolbar">
                 <div class="toolbar-filters">
@@ -91,14 +106,23 @@ window.NammaListCatalogue = {
           UI.bindTableControls(main, st, () => this.render());
         },
 
-        renderDetail(productId) {
+        async renderDetail(productId) {
           const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
-          const prod = P.listProducts().find((p) => p.id === productId);
-          if (!prod) { window.NammaListState.catalogue.detailId = null; this.render(); return; }
-          const cat = P.listCategories().find((c) => c.id === prod.categoryId);
-          const prices = P.listPriceRecords().filter((r) => r.productId === prod.id || r.productName.toLowerCase() === prod.name.toLowerCase());
-          const purchases = P.listPurchases().flatMap((pur) => pur.items.filter((i) => i.productId === prod.id).map((i) => ({ ...i, date: pur.purchaseDate, shopName: pur.shopName })));
+          let prod;
+          try {
+            prod = this._products.find((p) => p.id === productId);
+            if (!prod) throw new Error("Product not found");
+            [this._prices, this._purchases] = await Promise.all([window.NammaListAPI.listPriceRecords(), window.NammaListAPI.listPurchases()]);
+          } catch (err) {
+            window.NammaListUI.showToast(err.message);
+            window.NammaListState.catalogue.detailId = null;
+            await this.render();
+            return;
+          }
+          const cat = this._categories.find((c) => c.id === prod.categoryId);
+          const prices = this._prices.filter((r) => r.productId === prod.id || r.productName.toLowerCase() === prod.name.toLowerCase());
+          const purchases = this._purchases.flatMap((pur) => pur.items.filter((i) => i.productId === prod.id).map((i) => ({ ...i, date: pur.purchaseDate, shopName: pur.shopName })));
 
           const main = document.getElementById("mainContent");
           main.innerHTML = `
@@ -145,8 +169,8 @@ window.NammaListCatalogue = {
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
-          const existing = editId ? P.listProducts().find((p) => p.id === editId) : null;
-          const activeCats = P.listCategories().filter((c) => c.status === "Active" || c.id === existing?.categoryId);
+          const existing = editId ? this._products.find((p) => p.id === editId) : null;
+          const activeCats = this._categories.filter((c) => c.status === "Active" || c.id === existing?.categoryId);
           const units = P.getUnits();
 
           UI.openDialog({
@@ -160,21 +184,21 @@ window.NammaListCatalogue = {
                 <div class="form-field"><label for="prodCatInput">Category *</label><select id="prodCatInput">${activeCats.map((c) => `<option value="${c.id}" ${existing?.categoryId === c.id ? "selected" : ""}>${R.escapeHTML(c.name)}</option>`).join("")}</select><span class="field-error" id="prodCatInputError"></span></div>
                 <div class="form-field"><label for="prodUnitInput">Default Unit *</label><select id="prodUnitInput">${units.map((u) => `<option value="${u}" ${existing?.defaultUnit === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
               </div>`,
-            onConfirm: () => {
+            onConfirm: async () => {
               V.clearErrors(document.getElementById("actionDialogFields"));
               const name = document.getElementById("prodNameInput").value.trim();
               const categoryId = document.getElementById("prodCatInput").value;
               const defaultUnit = document.getElementById("prodUnitInput").value;
               if (!name) { V.setError("prodNameInput", "Product name is required."); return; }
-              if (R.isDuplicateProductName(name, P.listProducts(), editId)) {
+              if (R.isDuplicateProductName(name, this._products, editId)) {
                 V.setError("prodNameInput", "A product with this name already exists in your catalogue.");
                 return;
               }
               if (existing) {
-                P.updateProduct(existing.id, { name, categoryId, defaultUnit });
+                try { await window.NammaListAPI.updateProduct(existing.id, { name, categoryId, defaultUnit }); } catch (err) { UI.showToast(err.message); return; }
                 UI.showToast(`Updated "${name}".`);
               } else {
-                P.createProduct({ name, categoryId, defaultUnit });
+                try { await window.NammaListAPI.createProduct({ name, categoryId, defaultUnit }); } catch (err) { UI.showToast(err.message); return; }
                 UI.showToast(`Added "${name}" to catalogue.`);
               }
               UI.closeDialog();
@@ -186,7 +210,7 @@ window.NammaListCatalogue = {
         toggleArchive(id) {
           const P = window.NammaListDataProvider;
           const UI = window.NammaListUI;
-          const prod = P.listProducts().find((p) => p.id === id);
+          const prod = this._products.find((p) => p.id === id);
           if (!prod) return;
           const next = prod.status === "Active" ? "Archived" : "Active";
           UI.openDialog({
@@ -195,8 +219,8 @@ window.NammaListCatalogue = {
             icon: "◇",
             danger: next === "Archived",
             confirmText: next === "Archived" ? "Archive" : "Restore",
-            onConfirm: () => {
-              P.setProductStatus(id, next);
+            onConfirm: async () => {
+              try { await window.NammaListAPI.updateProduct(id, { status: next }); } catch (err) { UI.showToast(err.message); return; }
               UI.closeDialog();
               UI.showToast(`"${prod.name}" is now ${next}.`);
               this.render();

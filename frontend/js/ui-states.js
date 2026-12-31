@@ -21,34 +21,4 @@ window.NammaListUIStates = {
           });
         },
 
-        bindDemoMenu() {
-          const demoBtn = document.getElementById("demoMenuButton");
-          const demoMenu = document.getElementById("demoMenu");
-          if (!demoBtn || !demoMenu) return;
-          const closeMenu = () => {
-            demoMenu.hidden = true;
-            demoBtn.setAttribute("aria-expanded", "false");
-          };
-          demoBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const open = demoMenu.hidden;
-            demoMenu.hidden = !open;
-            demoBtn.setAttribute("aria-expanded", String(open));
-          });
-          demoMenu.querySelectorAll("[data-demo]").forEach((b) => {
-            b.addEventListener("click", () => {
-              closeMenu();
-              window.NammaListApp.setDemoState(b.dataset.demo);
-            });
-          });
-          document.addEventListener("click", (e) => {
-            if (!e.target.closest(".demo-menu-wrap")) closeMenu();
-          });
-          document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && !demoMenu.hidden) {
-              closeMenu();
-              demoBtn.focus();
-            }
-          });
-        }
       };

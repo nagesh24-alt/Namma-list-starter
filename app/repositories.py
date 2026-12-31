@@ -105,3 +105,52 @@ class EntityRepository:
     async def delete(self, customer_id: str, entity_id: str) -> bool:
         result = await self.collection.delete_one(owned_entity_filter(customer_id, entity_id))
         return result.deleted_count == 1
+
+    async def add_item(self, customer_id: str, entity_id: str, item: dict) -> dict | None:
+        now = datetime.now(timezone.utc)
+        document = await self.collection.find_one_and_update(
+            owned_entity_filter(customer_id, entity_id),
+            {
+                "$push": {"items": item},
+                "$set": {"updated_at": now},
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+        return to_api_document(document)
+
+    async def update_item(
+        self,
+        customer_id: str,
+        entity_id: str,
+        item_id: str,
+        changes: dict,
+    ) -> dict | None:
+        now = datetime.now(timezone.utc)
+        set_fields = {f"items.$.{key}": value for key, value in changes.items()}
+        set_fields["updated_at"] = now
+        query = {
+            **owned_entity_filter(customer_id, entity_id),
+            "items.id": item_id,
+        }
+        document = await self.collection.find_one_and_update(
+            query,
+            {"$set": set_fields},
+            return_document=ReturnDocument.AFTER,
+        )
+        return to_api_document(document)
+
+    async def remove_item(self, customer_id: str, entity_id: str, item_id: str) -> dict | None:
+        now = datetime.now(timezone.utc)
+        query = {
+            **owned_entity_filter(customer_id, entity_id),
+            "items.id": item_id,
+        }
+        document = await self.collection.find_one_and_update(
+            query,
+            {
+                "$pull": {"items": {"id": item_id}},
+                "$set": {"updated_at": now},
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+        return to_api_document(document)

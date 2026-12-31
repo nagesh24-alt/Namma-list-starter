@@ -84,7 +84,7 @@ window.NammaListShoppingLists = {
                         <div class="row-actions">
                           <button type="button" class="action-link" data-open-list="${l.id}">Open</button>
                           <button type="button" class="action-link" data-edit-list="${l.id}">Edit</button>
-                          <button type="button" class="action-link" data-dup-list="${l.id}" disabled title="Duplicating lists is not available through the Phase 1 API.">Duplicate</button>
+                          <button type="button" class="action-link" data-dup-list="${l.id}">Reuse</button>
                           <button type="button" class="action-link danger" data-del-list="${l.id}">Delete</button>
                         </div>
                       </td>
@@ -102,11 +102,44 @@ window.NammaListShoppingLists = {
           main.querySelectorAll("[data-open-list]").forEach((b) => b.addEventListener("click", () => { st.detailId = b.dataset.openList; this.render(); }));
           main.querySelectorAll("[data-edit-list]").forEach((b) => b.addEventListener("click", () => this.openEditDialog(b.dataset.editList)));
           main.querySelectorAll("[data-dup-list]").forEach((b) => b.addEventListener("click", () => {
-            const copy = window.NammaListDataProvider.duplicateShoppingList(b.dataset.dupList);
-            if (copy) { UI.showToast(`Duplicated as "${copy.name}".`); this.render(); }
+            this.duplicateList(b.dataset.dupList);
           }));
           main.querySelectorAll("[data-del-list]").forEach((b) => b.addEventListener("click", () => this.openDeleteDialog(b.dataset.delList)));
           UI.bindTableControls(main, st, () => this.render());
+        },
+
+        async duplicateList(listId, openCopy = false) {
+          const UI = window.NammaListUI;
+          let copy;
+          try {
+            const source = await window.NammaListAPI.getShoppingList(listId);
+            copy = await window.NammaListAPI.createShoppingList({
+              name: `${source.name} (Copy)`,
+              notes: source.notes || ""
+            });
+            for (const item of source.items) {
+              copy = await window.NammaListAPI.addListItem(copy.id, {
+                productId: item.productId || null,
+                productName: item.productName,
+                categoryId: item.categoryId || null,
+                quantity: item.quantity,
+                unit: item.unit,
+                estimatedUnitPaise: item.estimatedUnitPaise || 0
+              });
+            }
+            UI.showToast(`Created "${copy.name}" for reuse.`);
+            if (openCopy) {
+              window.NammaListState.lists.detailId = copy.id;
+              await this.renderDetail(copy.id);
+            } else {
+              await this.render();
+            }
+          } catch (error) {
+            if (copy?.id) {
+              try { await window.NammaListAPI.deleteShoppingList(copy.id); } catch { /* Keep the original API error visible. */ }
+            }
+            UI.showToast(`Unable to reuse list: ${error.message}`);
+          }
         },
 
         async renderDetail(listId) {
@@ -128,9 +161,8 @@ window.NammaListShoppingLists = {
           const actTotal = R.calcActualTotalPaise(list);
           const purchasedItems = list.items.filter((i) => i.purchased);
           const purchasedCount = purchasedItems.length;
-          const purchaseReady = false;
-          const purchaseDisabledTitle = "Purchase recording is not connected to the Phase 1 API.";
-          const itemEditingDisabled = 'disabled title="Item editing is not available through the Phase 1 API."';
+          const purchaseReady = purchasedItems.some((item) => item.actualPaidPaise > 0) && list.status !== "Completed";
+          const itemEditingDisabled = "";
 
           const main = document.getElementById("mainContent");
           main.innerHTML = `
@@ -145,11 +177,11 @@ window.NammaListShoppingLists = {
                   ${["Draft", "Active", "Completed"].map((s) => `<option value="${s}" ${list.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
                 </select>
                 <button type="button" class="button secondary" id="detailEditBtn">Edit List</button>
-                <button type="button" class="button secondary" id="detailDupBtn" disabled title="Duplicating lists is not available through the Phase 1 API.">Duplicate</button>
-                <button type="button" class="button primary" id="recordPurchaseBtn" ${purchaseReady ? "" : `disabled title="${purchaseDisabledTitle}"`}>Record Completed Purchase</button>
+                <button type="button" class="button secondary" id="detailDupBtn">Reuse List</button>
+                <button type="button" class="button primary" id="recordPurchaseBtn" ${purchaseReady ? "" : 'disabled title="Mark an item as purchased and enter its actual paid amount first."'}>Record Completed Purchase</button>
               </div>
             </div>
-            <p class="card-note">This Phase 1 API saves list details; item editing and purchase recording are not connected yet.</p>
+            <p class="card-note">List details, items, and completed purchase snapshots are saved to MongoDB.</p>
 
             <section class="summary-grid" aria-label="List totals">
               <article class="summary-card"><div class="summary-icon">☷</div><div class="summary-copy"><span>Total Items</span><strong>${list.items.length}</strong><small>${purchasedCount} marked purchased</small></div></article>
@@ -229,12 +261,9 @@ window.NammaListShoppingLists = {
             }
           });
           document.getElementById("detailEditBtn").addEventListener("click", () => this.openEditDialog(listId));
-          document.getElementById("detailDupBtn").addEventListener("click", () => {
-            const copy = P.duplicateShoppingList(listId);
-            if (copy) { UI.showToast(`Duplicated as "${copy.name}".`); window.NammaListState.lists.detailId = copy.id; this.renderDetail(copy.id); }
-          });
+          document.getElementById("detailDupBtn").addEventListener("click", () => this.duplicateList(listId, true));
 
-          document.getElementById("addItemForm").addEventListener("submit", (e) => {
+          document.getElementById("addItemForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const productName = document.getElementById("addItemProduct").value.trim();
             const qty = Number(document.getElementById("addItemQty").value);
@@ -247,87 +276,134 @@ window.NammaListShoppingLists = {
             }
             if (!Number.isFinite(qty) || qty <= 0) { UI.showToast("Enter a valid quantity greater than 0."); return; }
             if (estPaise === null) { UI.showToast("Enter a valid estimated price."); return; }
-            P.addListItem(listId, {
-              productId: null,
-              productName,
-              categoryId: null,
-              quantity: qty,
-              unit,
-              estimatedUnitPaise: estPaise
-            });
-            UI.showToast(`Added ${productName} to list.`);
-            this.renderDetail(listId);
+            try {
+              const updated = await window.NammaListAPI.addListItem(listId, {
+                productId: null,
+                productName,
+                categoryId: null,
+                quantity: qty,
+                unit,
+                estimatedUnitPaise: estPaise
+              });
+              this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+              if (!(this._lists || []).some((item) => item.id === updated.id)) this._lists.push(updated);
+              UI.showToast(`Added ${productName} to list.`);
+              await this.renderDetail(listId);
+            } catch (err) {
+              UI.showToast(err.message);
+            }
           });
 
           main.querySelectorAll("[data-toggle-item]").forEach((cb) => {
-            cb.addEventListener("change", () => {
+            cb.addEventListener("change", async () => {
               const item = list.items.find((i) => i.id === cb.dataset.toggleItem);
               const nextPurchased = cb.checked;
-              P.updateListItem(listId, item.id, {
-                purchased: nextPurchased,
-                actualPaidPaise: nextPurchased ? item.actualPaidPaise : 0
-              });
-              this.renderDetail(listId);
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, item.id, {
+                  purchased: nextPurchased,
+                  actualPaidPaise: nextPurchased ? item.actualPaidPaise : 0
+                });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-name-item]").forEach((inp) => {
-            inp.addEventListener("change", () => {
+            inp.addEventListener("change", async () => {
               const productName = inp.value.trim();
               if (!productName) {
                 UI.showToast("Expected product name is required.");
-                this.renderDetail(listId);
+                await this.renderDetail(listId);
                 return;
               }
-              P.updateListItem(listId, inp.dataset.nameItem, { productName });
-              this.renderDetail(listId);
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, inp.dataset.nameItem, { productName });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-est-item]").forEach((inp) => {
-            inp.addEventListener("change", () => {
+            inp.addEventListener("change", async () => {
               const paise = R.rupeesToPaise(inp.value);
               if (paise === null) {
                 UI.showToast("Enter a valid estimated unit price.");
-                this.renderDetail(listId);
+                await this.renderDetail(listId);
                 return;
               }
-              P.updateListItem(listId, inp.dataset.estItem, { estimatedUnitPaise: paise });
-              this.renderDetail(listId);
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, inp.dataset.estItem, { estimatedUnitPaise: paise });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-qty-item]").forEach((inp) => {
-            inp.addEventListener("change", () => {
+            inp.addEventListener("change", async () => {
               const val = Number(inp.value);
-              if (!Number.isFinite(val) || val <= 0) { UI.showToast("Quantity must be greater than 0."); this.renderDetail(listId); return; }
-              P.updateListItem(listId, inp.dataset.qtyItem, { quantity: val });
-              this.renderDetail(listId);
+              if (!Number.isFinite(val) || val <= 0) { UI.showToast("Quantity must be greater than 0."); await this.renderDetail(listId); return; }
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, inp.dataset.qtyItem, { quantity: val });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-unit-item]").forEach((sel) => {
-            sel.addEventListener("change", () => {
-              P.updateListItem(listId, sel.dataset.unitItem, { unit: sel.value });
-              this.renderDetail(listId);
+            sel.addEventListener("change", async () => {
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, sel.dataset.unitItem, { unit: sel.value });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-actual-item]").forEach((inp) => {
-            inp.addEventListener("change", () => {
+            inp.addEventListener("change", async () => {
               const paise = R.rupeesToPaise(inp.value);
-              if (paise === null) { UI.showToast("Enter a valid actual amount."); this.renderDetail(listId); return; }
-              P.updateListItem(listId, inp.dataset.actualItem, { actualPaidPaise: paise });
-              this.renderDetail(listId);
+              if (paise === null) { UI.showToast("Enter a valid actual amount."); await this.renderDetail(listId); return; }
+              try {
+                const updated = await window.NammaListAPI.updateListItem(listId, inp.dataset.actualItem, { actualPaidPaise: paise });
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
           main.querySelectorAll("[data-remove-item]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              P.removeListItem(listId, btn.dataset.removeItem);
-              UI.showToast("Item removed from list.");
-              this.renderDetail(listId);
+            btn.addEventListener("click", async () => {
+              try {
+                const updated = await window.NammaListAPI.removeListItem(listId, btn.dataset.removeItem);
+                this._lists = (this._lists || []).map((item) => item.id === updated.id ? updated : item);
+                UI.showToast("Item removed from list.");
+                await this.renderDetail(listId);
+              } catch (err) {
+                UI.showToast(err.message);
+                await this.renderDetail(listId);
+              }
             });
           });
 
           document.getElementById("recordPurchaseBtn").addEventListener("click", () => {
             const purchasedItems = list.items.filter((i) => i.purchased);
             if (!purchasedItems.length) return;
-            const cats = P.listCategories();
             UI.openDialog({
               title: "Record Completed Purchase",
               description: `Create a historical purchase snapshot from the ${purchasedItems.length} purchased item(s) (${R.formatPaise(actTotal)} actual total).`,
@@ -336,22 +412,18 @@ window.NammaListShoppingLists = {
               fields: `
                 <div class="form-field"><label for="purShop">Shop Name (optional)</label><input id="purShop" type="text" placeholder="e.g. Sri Lakshmi Stores"></div>
                 <div class="form-field"><label for="purDate">Purchase Date</label><input id="purDate" type="date" value="${P.todayISO()}" required></div>`,
-              onConfirm: () => {
+              onConfirm: async () => {
                 const shopName = document.getElementById("purShop").value.trim();
                 const purchaseDate = document.getElementById("purDate").value || P.todayISO();
-                const snapshotItems = purchasedItems.map((it) => ({
-                  productId: it.productId,
-                  productName: it.productName,
-                  categoryName: cats.find((c) => c.id === it.categoryId)?.name || "Uncategorized",
-                  quantity: it.quantity,
-                  unit: it.unit,
-                  actualPaidPaise: it.actualPaidPaise
-                }));
-                P.recordCompletedPurchase({ sourceListId: list.id, tripName: list.name, shopName, purchaseDate, items: snapshotItems });
-                P.updateShoppingList(list.id, { status: "Completed" });
+                try {
+                  await window.NammaListAPI.recordPurchase({ sourceListId: list.id, shopName, purchaseDate });
+                } catch (err) {
+                  UI.showToast(err.message);
+                  return;
+                }
                 UI.closeDialog();
-                UI.showToast("Completed purchase recorded in Purchase History.");
-                this.renderDetail(listId);
+                UI.showToast("Completed purchase recorded in MongoDB.");
+                await this.renderDetail(listId);
               }
             });
           });

@@ -1,11 +1,23 @@
 window.NammaListCategories = {
-        render() {
+        _categories: [],
+        _products: [],
+        async render() {
           const st = window.NammaListState.categories;
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
-          const categories = P.listCategories();
-          const products = P.listProducts();
+          let categories;
+          let products;
+          try {
+            [this._categories, this._products] = await Promise.all([window.NammaListAPI.listCategories(), window.NammaListAPI.listProducts()]);
+            categories = this._categories;
+            products = this._products;
+          } catch (err) {
+            UI.showToast(err.message);
+            const main = document.getElementById("mainContent");
+            main.innerHTML = `<section class="table-card"><div class="error-state"><div class="error-state-inner"><h4>Categories unavailable</h4><p>${R.escapeHTML(err.message)}</p><button class="button primary" id="retryCategories">Retry</button></div></div></section>`;
+            document.getElementById("retryCategories").addEventListener("click", () => this.render());
+            return;
+          }
           const countFor = (catId) => products.filter((p) => p.categoryId === catId).length;
 
           const q = st.search.trim().toLowerCase();
@@ -25,7 +37,7 @@ window.NammaListCategories = {
           const pageInfo = UI.paginate(filtered, st);
           const main = document.getElementById("mainContent");
           main.innerHTML = `
-            ${UI.demoBanner("Categories — organize products and safely reassign products before deleting non-empty categories.")}
+            ${UI.demoBanner("Categories and product assignments are saved in MongoDB.")}
             <section class="table-card">
               <div class="module-toolbar">
                 <div class="toolbar-filters">
@@ -79,41 +91,40 @@ window.NammaListCategories = {
           document.getElementById("emptyNewCatBtn")?.addEventListener("click", () => this.openCategoryDialog());
           main.querySelectorAll("[data-rename-cat]").forEach((b) => b.addEventListener("click", () => this.openCategoryDialog(b.dataset.renameCat)));
           main.querySelectorAll("[data-archive-cat]").forEach((b) => b.addEventListener("click", () => {
-            const cat = P.listCategories().find((c) => c.id === b.dataset.archiveCat);
+            const cat = this._categories.find((c) => c.id === b.dataset.archiveCat);
             if (!cat) return;
             const next = cat.status === "Active" ? "Archived" : "Active";
-            P.setCategoryStatus(cat.id, next);
-            UI.showToast(`Category "${cat.name}" set to ${next}.`);
-            this.render();
+            window.NammaListAPI.updateCategory(cat.id, { status: next }).then(async () => { UI.showToast(`Category "${cat.name}" set to ${next}.`); await this.render(); }).catch((err) => UI.showToast(err.message));
           }));
           main.querySelectorAll("[data-delete-cat]").forEach((b) => b.addEventListener("click", () => this.openDeleteDialog(b.dataset.deleteCat)));
           UI.bindTableControls(main, st, () => this.render());
         },
 
         openCategoryDialog(editId = null) {
-          const P = window.NammaListDataProvider;
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
-          const existing = editId ? P.listCategories().find((c) => c.id === editId) : null;
+          const existing = editId ? this._categories.find((c) => c.id === editId) : null;
           UI.openDialog({
             title: existing ? "Rename Category" : "Create Category",
             description: existing ? "Rename this product category." : "Add a new category for your products.",
             icon: "⌑",
             confirmText: existing ? "Save Name" : "Create Category",
             fields: `<div class="form-field"><label for="catNameInput">Category Name *</label><input id="catNameInput" type="text" value="${R.escapeHTML(existing?.name || "")}" required placeholder="e.g. Snacks & Dry Fruits"><span class="field-error" id="catNameInputError"></span></div>`,
-            onConfirm: () => {
+            onConfirm: async () => {
               V.clearErrors(document.getElementById("actionDialogFields"));
               const name = document.getElementById("catNameInput").value.trim();
               if (!name) { V.setError("catNameInput", "Category name is required."); return; }
-              if (R.isDuplicateCategoryName(name, P.listCategories(), editId)) {
+              if (R.isDuplicateCategoryName(name, this._categories, editId)) {
                 V.setError("catNameInput", "A category with this name already exists.");
                 return;
               }
-              if (existing) { P.renameCategory(existing.id, name); UI.showToast(`Renamed category to "${name}".`); }
-              else { P.createCategory(name); UI.showToast(`Created category "${name}".`); }
+              try {
+                if (existing) { await window.NammaListAPI.updateCategory(existing.id, { name }); UI.showToast(`Renamed category to "${name}".`); }
+                else { await window.NammaListAPI.createCategory(name); UI.showToast(`Created category "${name}".`); }
+              } catch (err) { UI.showToast(err.message); return; }
               UI.closeDialog();
-              this.render();
+              await this.render();
             }
           });
         },
@@ -123,10 +134,10 @@ window.NammaListCategories = {
           const R = window.NammaListRules;
           const UI = window.NammaListUI;
           const V = window.NammaListValidation;
-          const cat = P.listCategories().find((c) => c.id === id);
+          const cat = this._categories.find((c) => c.id === id);
           if (!cat) return;
-          const linkedCount = P.listProducts().filter((p) => p.categoryId === id).length;
-          const otherCats = P.listCategories().filter((c) => c.id !== id && c.status === "Active");
+          const linkedCount = this._products.filter((p) => p.categoryId === id).length;
+          const otherCats = this._categories.filter((c) => c.id !== id && c.status === "Active");
 
           if (linkedCount > 0 && !otherCats.length) {
             UI.showToast("Create another active category before deleting the last category with products.");
@@ -150,19 +161,19 @@ window.NammaListCategories = {
                 </select>
                 <span class="field-error" id="reassignCatSelectError"></span>
               </div>` : "",
-            onConfirm: () => {
+            onConfirm: async () => {
               if (linkedCount > 0) {
                 V.clearErrors(document.getElementById("actionDialogFields"));
                 const targetId = document.getElementById("reassignCatSelect").value;
                 if (!targetId) { V.setError("reassignCatSelect", "Please choose a category for product reassignment."); return; }
-                P.deleteCategory(id, targetId);
+                try { await window.NammaListAPI.deleteCategory(id, targetId); } catch (err) { UI.showToast(err.message); return; }
                 UI.showToast(`Reassigned ${linkedCount} product(s) and deleted "${cat.name}".`);
               } else {
-                P.deleteCategory(id, null);
+                try { await window.NammaListAPI.deleteCategory(id); } catch (err) { UI.showToast(err.message); return; }
                 UI.showToast(`Deleted "${cat.name}".`);
               }
               UI.closeDialog();
-              this.render();
+              await this.render();
             }
           });
         }

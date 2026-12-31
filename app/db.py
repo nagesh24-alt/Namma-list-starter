@@ -27,6 +27,12 @@ COLLECTION_INDEXES = {
 }
 
 COLLECTION_UNIQUE_INDEXES = {
+    "users": [
+        ([ ("username_lower", ASCENDING) ], "username_lower_unique"),
+    ],
+    "sessions": [
+        ([ ("token_hash", ASCENDING) ], "token_hash_unique"),
+    ],
     "purchases": [
         ([("customer_id", ASCENDING), ("source_list_id", ASCENDING)], "customer_source_list"),
     ],

@@ -159,8 +159,7 @@ window.NammaListUI = {
 
         demoBanner(text, isWarning = false) {
           return `<div class="demo-banner${isWarning ? " warning" : ""}" role="note">
-            <span><strong>Demo Environment:</strong> ${window.NammaListRules.escapeHTML(text)}</span>
-            <span>Local in-memory state (not persisted to server)</span>
+            <span>${isWarning ? "<strong>Note:</strong> " : ""}${window.NammaListRules.escapeHTML(text)}</span>
           </div>`;
         },
 

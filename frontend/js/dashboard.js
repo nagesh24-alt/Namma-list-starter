@@ -1,43 +1,42 @@
 window.NammaListDashboard = {
         async render() {
           const R = window.NammaListRules;
-          const P = window.NammaListDataProvider;
-          let lists = null;
+          const I = window.NammaListI18n;
+          const t = (key, params) => I.t(key, params);
+          let lists = [];
+          let purchases = [];
+          let products = [];
+          let categories = [];
+          let prices = [];
           let listError = null;
           try {
-            lists = await window.NammaListAPI.listShoppingLists();
-          } catch (error) {
-            listError = error;
-            window.NammaListUI.showToast(`Unable to load shopping lists: ${error.message}`);
+            [lists, purchases, products, categories, prices] = await Promise.all([
+              window.NammaListAPI.listShoppingLists(),
+              window.NammaListAPI.listPurchases(),
+              window.NammaListAPI.listProducts(),
+              window.NammaListAPI.listCategories(),
+              window.NammaListAPI.listPriceRecords()
+            ]);
+          } catch (err) {
+            listError = err;
+            window.NammaListUI.showToast(err.message);
           }
-          const products = P.listProducts().filter((p) => p.status === "Active");
-          const categories = P.listCategories().filter((c) => c.status === "Active");
-          const prices = P.listPriceRecords();
-          const purchases = P.listPurchases();
+          products = products.filter((p) => p.status === "Active");
+          categories = categories.filter((c) => c.status === "Active");
           const activeLists = lists ? lists.filter((l) => l.status === "Active").length : "—";
-          const customer = P.getCustomer();
+          const name = window.NammaListApp.currentUser?.username || "Customer";
           const period = window.NammaListApp.getGreetingPeriod(new Date());
+          const greetingKey = period === "morning" ? "dash.good_morning" : period === "afternoon" ? "dash.good_afternoon" : "dash.good_evening";
 
           const main = document.getElementById("mainContent");
           main.innerHTML = `
             <section class="welcome-row">
               <div>
-                <h2 id="dashboardGreeting">Good ${period}, ${R.escapeHTML(customer.name)}</h2>
-                <p id="welcomeSubtitle">Manage your shopping lists and everyday expenses.</p>
+                <h2 id="dashboardGreeting">${R.escapeHTML(t(greetingKey, { name }))}</h2>
+                <p id="welcomeSubtitle">${t("dash.subtitle")}</p>
               </div>
               <div class="welcome-actions">
-                <div class="demo-menu-wrap">
-                  <button class="button demo-button" id="demoMenuButton" type="button" aria-haspopup="true" aria-controls="demoMenu" aria-expanded="false">Demo states ▾</button>
-                  <div class="demo-menu" id="demoMenu" role="menu" hidden>
-                    <button type="button" role="menuitem" data-demo="dashboard">Main dashboard</button>
-                    <button type="button" role="menuitem" data-demo="collapsed">Collapsed sidebar</button>
-                    <button type="button" role="menuitem" data-demo="empty">Empty dashboard</button>
-                    <button type="button" role="menuitem" data-demo="loading">Loading dashboard</button>
-                    <button type="button" role="menuitem" data-demo="error">Backend error</button>
-                    <button type="button" role="menuitem" data-demo="search">Search no results</button>
-                  </div>
-                </div>
-                <button class="button primary" id="createListButton" type="button"><span aria-hidden="true">＋</span> Create Shopping List</button>
+                <button class="button primary" id="createListButton" type="button">${t("dash.create_list")}</button>
               </div>
             </section>
             <section class="summary-grid" id="summaryGrid" aria-label="Dashboard summary"></section>
@@ -45,10 +44,10 @@ window.NammaListDashboard = {
           `;
 
           document.getElementById("summaryGrid").innerHTML = [
-            ["▦", "Total Shopping Lists", lists ? lists.length : "—", "In your passbook", ""],
-            ["✓", "Active Shopping Lists", activeLists, "Not yet completed", "highlight"],
-            ["◇", "Products in Catalogue", products.length, `Across ${categories.length} active categories`, ""],
-            ["▣", "Completed Purchases", purchases.length, "Recorded actual trips", ""]
+            ["▦", t("dash.total_lists"), lists ? lists.length : "—", t("dash.in_passbook"), ""],
+            ["✓", t("dash.active_lists"), activeLists, t("dash.not_completed"), "highlight"],
+            ["◇", t("dash.products_catalogue"), products.length, t("dash.across_categories", { count: categories.length }), ""],
+            ["▣", t("dash.completed_purchases"), purchases.length, t("dash.recorded_trips"), ""]
           ].map(([icon, label, value, note, extra]) => `
             <article class="summary-card ${extra}">
               <div class="summary-icon" aria-hidden="true">${icon}</div>
@@ -62,7 +61,6 @@ window.NammaListDashboard = {
             <article class="table-card recent-prices-card">${this.priceTableMarkup(prices.slice(0, 5))}</article>
           `;
 
-          window.NammaListUIStates.bindDemoMenu();
           document.getElementById("createListButton").addEventListener("click", () => window.NammaListShoppingLists.openCreateDialog());
           document.querySelector("[data-dash-retry]")?.addEventListener("click", () => this.render());
           this.bindGridActions();
@@ -70,21 +68,22 @@ window.NammaListDashboard = {
 
         shoppingTableMarkup(lists, error = null) {
           const R = window.NammaListRules;
-          if (error) return `<div class="card-header"><h3>Recent Shopping Lists</h3></div>
+          const t = (key) => window.NammaListI18n.t(key);
+          if (error) return `<div class="card-header"><h3>${t("dash.recent_lists")}</h3></div>
             <div class="error-state"><div class="error-state-inner"><div class="error-icon">!</div>
-              <h4>Shopping lists unavailable</h4><p>${R.escapeHTML(error.message)}</p>
-              <button class="button primary" type="button" data-dash-retry>Retry</button>
+              <h4>${t("dash.lists_unavailable")}</h4><p>${R.escapeHTML(error.message)}</p>
+              <button class="button primary" type="button" data-dash-retry>${t("dash.retry")}</button>
             </div></div>`;
-          if (!lists.length) return `<div class="card-header"><h3>Recent Shopping Lists</h3></div>
-            <div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>No shopping lists yet</h4><p>Create a list to plan your next shopping trip.</p><button class="button primary" type="button" data-dash-action="create">Create Shopping List</button></div></div>`;
+          if (!lists.length) return `<div class="card-header"><h3>${t("dash.recent_lists")}</h3></div>
+            <div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">☷</div><h4>${t("dash.no_lists_title")}</h4><p>${t("dash.no_lists_sub")}</p><button class="button primary" type="button" data-dash-action="create">${t("dash.create_list_btn")}</button></div></div>`;
           return `
             <div class="card-header">
-              <h3>Recent Shopping Lists</h3>
-              <span class="card-note">Estimated totals only; actual spending is tracked separately.</span>
-              <button class="view-all" type="button" data-dash-nav="Shopping Lists">View all</button>
+              <h3>${t("dash.recent_lists")}</h3>
+              <span class="card-note">${t("dash.estimated_note")}</span>
+              <button class="view-all" type="button" data-dash-nav="Shopping Lists">${t("dash.view_all")}</button>
             </div>
             <table class="data-table">
-              <thead><tr><th>Shopping List</th><th class="num">Items</th><th class="num">Estimated Total</th><th>Created Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>${t("dash.recent_lists")}</th><th class="num">${t("dash.items")}</th><th class="num">${t("dash.estimated_total")}</th><th>${t("dash.created_date")}</th><th>${t("dash.status")}</th><th>${t("dash.actions")}</th></tr></thead>
               <tbody>${lists.map((list) => `
                 <tr>
                   <td><strong>${R.escapeHTML(list.name)}</strong></td>
@@ -93,7 +92,7 @@ window.NammaListDashboard = {
                   <td>${R.formatDate(list.createdDate)}</td>
                   <td><span class="status-badge status-${list.status.toLowerCase()}">${list.status}</span></td>
                   <td>
-                    <button class="action-link" type="button" data-dash-open-list="${list.id}">Open</button>
+                    <button class="action-link" type="button" data-dash-open-list="${list.id}">${t("dash.open")}</button>
                   </td>
                 </tr>`).join("")}</tbody>
             </table>`;
@@ -101,15 +100,16 @@ window.NammaListDashboard = {
 
         priceTableMarkup(records) {
           const R = window.NammaListRules;
+          const t = (key) => window.NammaListI18n.t(key);
           return `
             <div class="card-header">
-              <h3>Recent Price Records</h3>
-              <span class="card-note">Prices are entered by you. These are never live or verified market prices.</span>
-              <button class="view-all" type="button" data-dash-nav="Price History">View all</button>
+              <h3>${t("dash.recent_prices")}</h3>
+              <span class="card-note">${t("dash.prices_note")}</span>
+              <button class="view-all" type="button" data-dash-nav="Price History">${t("dash.view_all")}</button>
             </div>
-            ${!records.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◇</div><h4>No price records yet</h4><p>Record a price you were quoted or estimated.</p><button class="button primary" type="button" data-dash-action="price">Record Product Price</button></div></div>` : `
+            ${!records.length ? `<div class="empty-state"><div class="empty-state-inner"><div class="empty-icon">◇</div><h4>${t("dash.no_prices_title")}</h4><p>${t("dash.no_prices_sub")}</p><button class="button primary" type="button" data-dash-action="price">${t("qa.record_price")}</button></div></div>` : `
             <table class="data-table">
-              <thead><tr><th>Product</th><th>Qty / Unit</th><th class="num">Recorded Price</th><th>Price Source</th><th>Shop Name</th><th>Recorded Date</th></tr></thead>
+              <thead><tr><th>${t("dash.product")}</th><th>${t("dash.qty_unit")}</th><th class="num">${t("dash.recorded_price")}</th><th>${t("dash.price_source")}</th><th>${t("dash.shop_name")}</th><th>${t("dash.recorded_date")}</th></tr></thead>
               <tbody>${records.map((rec) => `
                 <tr>
                   <td><strong>${R.escapeHTML(rec.productName)}</strong></td>
@@ -123,13 +123,14 @@ window.NammaListDashboard = {
         },
 
         quickActionsMarkup() {
+          const t = (key) => window.NammaListI18n.t(key);
           const items = [
-            ["create", "＋", "Create Shopping List", "Start a list for your next trip"],
-            ["product", "◇", "Add New Product", "Add an item to your catalogue"],
-            ["price", "⌑", "Record Product Price", "Note a quoted or estimated price"],
-            ["history", "◷", "View Purchase History", "See completed purchases & reuse lists"]
+            ["create", "＋", t("qa.create_list"), t("qa.create_list_sub")],
+            ["product", "◇", t("qa.add_product"), t("qa.add_product_sub")],
+            ["price", "⌑", t("qa.record_price"), t("qa.record_price_sub")],
+            ["history", "◷", t("qa.view_purchases"), t("qa.view_purchases_sub")]
           ];
-          return `<article class="quick-actions-card"><div class="card-header"><h3>Quick Actions</h3></div>
+          return `<article class="quick-actions-card"><div class="card-header"><h3>${t("dash.quick_actions")}</h3></div>
             <ul class="quick-list">${items.map(([a, i, t, s]) => `<li><button class="quick-action" type="button" data-dash-action="${a}"><span class="quick-icon" aria-hidden="true">${i}</span><span class="quick-copy"><strong>${t}</strong><small>${s}</small></span><span class="quick-arrow" aria-hidden="true">›</span></button></li>`).join("")}</ul>
           </article>`;
         },
