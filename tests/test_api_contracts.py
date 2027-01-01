@@ -443,8 +443,8 @@ def test_customer_routes_fail_closed_without_trusted_identity(monkeypatch):
 
     response = _request(api, "GET", "/api/v1/categories")
 
-    assert response.status_code == 503
-    assert response.json()["error"]["code"] == "customer_identity_unavailable"
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "unauthenticated"
 
 
 def test_index_creation_is_additive_and_idempotent():

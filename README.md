@@ -1,79 +1,64 @@
 # NammaList
 
-NammaList is a FastAPI and MongoDB backend for a customer-managed everyday
-shopping passbook.
+NammaList is a multilingual shopping passbook for keeping grocery lists,
+personal price notes, and completed purchase records together. The interface is
+vanilla HTML, CSS, and JavaScript; FastAPI and MongoDB persist account-owned
+records.
 
-## Local setup
+## Screenshots
 
-Create a virtual environment and install dependencies:
+| Account gate | Dashboard and language selector | Live reports |
+| --- | --- | --- |
+| ![NammaList split-canvas account gate](docs/screenshots/auth-gate.png) | ![Dashboard with the language menu open](docs/screenshots/dashboard-language-menu.png) | ![Reports with live purchase metrics](docs/screenshots/reports.png) |
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Vanilla JS interface] --> API[api.js]
+  API --> Routes[FastAPI Routes]
+  Routes --> Schemas[Pydantic Schemas]
+  Routes --> Repos[MongoDB repositories]
+  Repos --> DB[(MongoDB)]
 ```
 
-Create a local environment file at `.env` or `app/.env` if you need to override
-the defaults:
+The browser sends same-origin requests through `frontend/js/api.js`. Route
+handlers validate payloads with Pydantic and use customer-scoped repositories
+for MongoDB reads and writes. Passwords are stored as salted scrypt hashes;
+session cookies are HTTP-only and session tokens are stored as hashes.
 
-```dotenv
-APP_NAME=NammaList
-APP_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DATABASE=namma_list
-```
+## Run locally
 
-Start the API locally:
+Prerequisites: Python 3.11+ and a MongoDB server listening at
+`mongodb://127.0.0.1:27017`.
 
-```powershell
-uvicorn app.main:app --reload
-```
-
-Open:
-
-- http://127.0.0.1:8000/
-- http://127.0.0.1:8000/api/v1/health
-
-Shopping-list CRUD is available at `/api/v1/shopping-lists`. In development,
-requests without an authenticated customer identity use the `demo_customer`
-account; non-development environments require trusted authentication. The other
-customer-data contracts and MongoDB collection layout are documented in
-[docs/api-contracts.md](docs/api-contracts.md).
-
-The detailed MongoDB entity, index, ownership, snapshot, and migration design
-is documented in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md).
-
-## Testing
-
-Unit tests use an in-memory mock MongoDB client. They do not connect to or mutate
-the configured NammaList database.
-
-Run the complete test suite:
+Run these three PowerShell commands from the project root:
 
 ```powershell
-pytest
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Run Python syntax checks:
+Open the app at <http://127.0.0.1:8000/ui/>. The API health endpoint is
+<http://127.0.0.1:8000/api/v1/health> and the interactive API docs are at
+<http://127.0.0.1:8000/docs>.
+
+## Product notes
+
+- Registration, sign-in, password changes, preferred language, account deletion,
+  and JSON/CSV data export are available from the account settings.
+- Shopping lists, products, categories, personal price records, and completed
+  purchases are stored per account. Prices are integer paise in the API and
+  displayed as INR in the browser.
+- Customer data routes require a valid session cookie in development and
+  production. The `demo_customer` fallback is limited to `APP_ENV=test`.
+- `frontend/js/sample-data.js` was removed. No sample provider is loaded by the
+  live app; screenshots use an isolated, short-lived account created for capture.
+
+## Test and check
 
 ```powershell
+python -m pytest -q
 python -m compileall -q app tests
 ```
-
-## Frontend preview
-
-The vanilla HTML, CSS, and JavaScript dashboard is in `frontend/`. Open
-http://127.0.0.1:8000/ui/ while the API is running to use the frontend. Shopping
-list operations use the API and persist to MongoDB; the other modules continue
-to use local sample data.
-
-To preview the static demo without the API:
-
-```powershell
-cd frontend
-python -m http.server 4173 --bind 127.0.0.1
-```
-
-Then open http://127.0.0.1:4173/. API-backed shopping-list operations require
-the FastAPI server. Use the `Demo states` control to inspect the dashboard,
-collapsed sidebar, empty, loading, error, and no-results states.

@@ -220,22 +220,25 @@ def test_shopping_list_create_rejects_an_empty_name():
     assert response.json()["error"]["code"] == "validation_error"
 
 
-def test_customer_identity_uses_development_fallback_and_rejects_other_environments(
-    monkeypatch,
-):
+def test_customer_identity_fallback_is_test_only(monkeypatch):
     from types import SimpleNamespace
 
     async def resolve_customer_id():
         return await require_customer_id(SimpleNamespace(state=SimpleNamespace()))
 
     monkeypatch.setattr(settings, "APP_ENV", "development")
+    with pytest.raises(HTTPException) as development_error:
+        asyncio.run(resolve_customer_id())
+    assert development_error.value.status_code == 401
+
+    monkeypatch.setattr(settings, "APP_ENV", "test")
     assert asyncio.run(resolve_customer_id()) == "demo_customer"
 
     monkeypatch.setattr(settings, "APP_ENV", "production")
     with pytest.raises(HTTPException) as error:
         asyncio.run(resolve_customer_id())
-    assert error.value.status_code == 503
-    assert error.value.detail["code"] == "customer_identity_unavailable"
+    assert error.value.status_code == 401
+    assert error.value.detail["code"] == "unauthenticated"
 
 
 def test_shopping_list_item_add_update_and_delete():

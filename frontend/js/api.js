@@ -177,6 +177,24 @@ window.NammaListAPI = (() => {
 
   return {
     async getMe() { return authRequest("/me"); },
+    async changePassword({ currentPassword, newPassword, confirmPassword }) {
+      await authRequest("/me/password", { method: "PUT", body: JSON.stringify({ current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword }) });
+    },
+    async updatePreferredLanguage(language) {
+      return authRequest("/me/language", { method: "PATCH", body: JSON.stringify({ preferred_language: language }) });
+    },
+    async exportMyData(format = "json") {
+      const response = await fetch(`/api/v1/auth/me/export?format=${encodeURIComponent(format)}`, { credentials: "same-origin" });
+      if (!response.ok) {
+        let message = `Request failed (${response.status})`;
+        try { const body = await response.json(); message = body.error?.message || message; } catch { /* Keep status message. */ }
+        throw new Error(message);
+      }
+      return response.blob();
+    },
+    async deleteAccount(password) {
+      await authRequest("/me", { method: "DELETE", body: JSON.stringify({ password }) });
+    },
     async register({ username, password, confirmPassword, age }) {
       return authRequest("/register", { method: "POST", body: JSON.stringify({ username, password, confirm_password: confirmPassword, age: Number(age) }) });
     },

@@ -260,3 +260,20 @@
 }
 .meta-item span { display: block; font-size: 11px; color: var(--muted); }
 .meta-item strong { font-size: 13px; }
+
+.account-card { margin-bottom: 16px; padding: 20px; }
+.account-card h3 { margin: 0 0 8px; color: var(--ink-900); }
+.account-card p { margin: 0 0 16px; color: var(--muted); }
+.account-card > label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.account-card .toolbar-actions { justify-content: flex-start; }
+.account-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.account-form label { display: grid; gap: 6px; color: var(--ink-800); font-size: 13px; font-weight: 600; }
+.account-form input, .account-card select { min-height: 42px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink-900); background: #fff; font: inherit; }
+.account-form button { min-height: 42px; }
+.danger-zone { border-color: #efc9c4; }
+.danger-zone h3 { color: #9d3027; }
+.button.danger { border: 1px solid #a93226; background: #a93226; color: #fff; }
+@media (max-width: 760px) {
+  .account-form { grid-template-columns: 1fr; }
+  .account-card .toolbar-actions { align-items: stretch; flex-wrap: wrap; }
+}

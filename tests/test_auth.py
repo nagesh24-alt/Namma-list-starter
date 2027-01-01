@@ -1,5 +1,6 @@
 import asyncio
 from copy import deepcopy
+from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -25,6 +26,15 @@ class Collection:
                 doc.update(deepcopy(update["$set"]))
                 return deepcopy(doc)
         return None
+    async def update_one(self, query, update):
+        for doc in self.docs:
+            if all(doc.get(k) == v for k, v in query.items()):
+                doc.update(deepcopy(update["$set"]))
+                return
+    async def delete_many(self, query):
+        self.docs = [d for d in self.docs if not all(d.get(k) == v for k, v in query.items())]
+    def find(self, query):
+        return Cursor([deepcopy(d) for d in self.docs if all(d.get(k) == v for k, v in query.items())])
     async def delete_one(self, query):
         self.docs = [d for d in self.docs if not all(d.get(k) == v for k, v in query.items())]
 
@@ -33,6 +43,14 @@ class Database(dict):
     def __getitem__(self, key):
         if key not in self: self[key] = Collection()
         return super().__getitem__(key)
+
+
+class Cursor:
+    def __init__(self, records): self.records = records
+    def __aiter__(self): return self
+    async def __anext__(self):
+        if not self.records: raise StopAsyncIteration
+        return self.records.pop(0)
 
 
 def make_app():
@@ -45,8 +63,11 @@ def make_app():
 
 
 def call(app, method, path, **kwargs):
+    cookies = kwargs.pop("cookies", None)
     async def run():
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            if cookies:
+                client.cookies.update(cookies)
             return await client.request(method, path, **kwargs)
     return asyncio.run(run())
 
@@ -109,3 +130,59 @@ def test_auth_dependency_accepts_session_and_rejects_invalid_cookie(monkeypatch)
         assert error.status_code == 401
     else:
         raise AssertionError("invalid session should be rejected")
+
+
+def test_auth_dependency_requires_cookie_in_development(monkeypatch):
+    from types import SimpleNamespace
+    from app import dependencies
+
+    monkeypatch.setattr(dependencies.settings, "APP_ENV", "development")
+    request = SimpleNamespace(state=SimpleNamespace(customer_id="untrusted-state-value"), cookies={}, app=make_app())
+    try:
+        asyncio.run(require_customer_id(request))
+    except HTTPException as error:
+        assert error.status_code == 401
+        assert error.detail["code"] == "unauthenticated"
+    else:
+        raise AssertionError("development requests without a cookie must be rejected")
+
+
+def test_password_change_rotates_session_and_exports_user_data():
+    app = make_app()
+    registered = call(app, "POST", "/api/v1/auth/register", json=registration())
+    cookies = registered.cookies
+    app.state.database["shopping_lists"].docs.append({
+        "_id": "list-1", "customer_id": registered.json()["data"]["id"],
+        "name": "Groceries", "created_at": datetime.now(timezone.utc),
+    })
+    changed = call(app, "PUT", "/api/v1/auth/me/password", cookies=cookies, json={
+        "current_password": "strong-pass-123",
+        "new_password": "new-strong-pass-456",
+        "confirm_password": "new-strong-pass-456",
+    })
+    assert changed.status_code == 204
+    assert call(app, "GET", "/api/v1/auth/me", cookies=cookies).status_code == 401
+    assert call(app, "GET", "/api/v1/auth/me", cookies=changed.cookies).status_code == 200
+    assert call(app, "POST", "/api/v1/auth/login", json={"username": "Nagesh", "password": "new-strong-pass-456"}).status_code == 200
+    json_export = call(app, "GET", "/api/v1/auth/me/export", cookies=changed.cookies)
+    assert json_export.status_code == 200
+    assert json_export.json()["user"]["username"] == "Nagesh"
+    assert "password_hash" not in json_export.text
+    csv_export = call(app, "GET", "/api/v1/auth/me/export?format=csv", cookies=changed.cookies)
+    assert csv_export.status_code == 200
+    assert "record_json" in csv_export.text
+    assert call(app, "GET", "/api/v1/auth/me/export").status_code == 401
+
+
+def test_delete_account_removes_customer_data_and_sessions():
+    app = make_app()
+    registered = call(app, "POST", "/api/v1/auth/register", json=registration())
+    customer_id = registered.json()["data"]["id"]
+    app.state.database["shopping_lists"].docs.append({"customer_id": customer_id, "name": "Owned"})
+    app.state.database["shopping_lists"].docs.append({"customer_id": "other", "name": "Keep"})
+    deleted = call(app, "DELETE", "/api/v1/auth/me", cookies=registered.cookies, json={"password": "strong-pass-123"})
+    assert deleted.status_code == 204
+    assert app.state.database["users"].docs == []
+    assert app.state.database["sessions"].docs == []
+    assert app.state.database["shopping_lists"].docs == [{"customer_id": "other", "name": "Keep"}]
+    assert call(app, "GET", "/api/v1/auth/me", cookies=registered.cookies).status_code == 401

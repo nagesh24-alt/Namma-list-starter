@@ -271,3 +271,21 @@ class AuthUserResponse(APIModel):
 
 class LanguageUpdateRequest(APIModel):
     preferred_language: LanguageCode
+
+
+class PasswordChangeRequest(APIModel):
+    current_password: Password
+    new_password: Password
+    confirm_password: Password
+
+    @model_validator(mode="after")
+    def passwords_must_match(self) -> "PasswordChangeRequest":
+        if self.new_password != self.confirm_password:
+            raise ValueError("Passwords do not match")
+        if self.current_password == self.new_password:
+            raise ValueError("New password must be different from the current password")
+        return self
+
+
+class AccountDeleteRequest(APIModel):
+    password: Password

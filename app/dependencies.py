@@ -7,10 +7,6 @@ from app.config import settings
 
 
 async def require_customer_id(request: Request) -> str:
-    customer_id = getattr(request.state, "customer_id", None)
-    if isinstance(customer_id, str) and customer_id.strip():
-        return customer_id.strip()
-
     token = getattr(request, "cookies", {}).get(SESSION_COOKIE_NAME)
     if token:
         session = await request.app.state.database["sessions"].find_one(
@@ -28,13 +24,13 @@ async def require_customer_id(request: Request) -> str:
             detail={"code": "invalid_session", "message": "Session expired or invalid. Please sign in again."},
         )
 
-    if settings.APP_ENV == "development":
+    if settings.APP_ENV == "test":
         return "demo_customer"
 
     raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        status_code=status.HTTP_401_UNAUTHORIZED,
         detail={
-            "code": "customer_identity_unavailable",
-            "message": "A trusted authentication provider must supply the customer identity.",
+            "code": "unauthenticated",
+            "message": "Please sign in to access this resource.",
         },
     )
